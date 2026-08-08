@@ -147,6 +147,7 @@ class AndroidSettingsComponent(
                     AndroidSettings.permissionSettings(permissionsPageManager),
                     AndroidSettings.ignoreBatteryOptimizations(),
                     AndroidSettings.cameraPermission(),
+                    AndroidSettings.displayOverOtherApps(),
                 )
             ),
 
