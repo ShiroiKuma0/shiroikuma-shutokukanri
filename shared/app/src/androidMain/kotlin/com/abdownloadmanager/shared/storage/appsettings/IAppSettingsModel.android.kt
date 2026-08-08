@@ -56,6 +56,8 @@ data class AppSettingsModel(
     override val userAgent: String,
     override val blockAddWhenLoading: Boolean,
     val browserIconInLauncher: Boolean,
+    // a short buzz when a download finishes
+    val notificationVibration: Boolean,
 ) : IAppSettingsModel {
     companion object {
     }
@@ -67,6 +69,8 @@ private val AndroidSettingsSchema = S.typeSafeObject(
 
         prop(AppSettingsModel::browserIconInLauncher) bind S.boolean()
             .catch(PlatformDefaultSettings::browserIconInLauncher)
+        prop(AppSettingsModel::notificationVibration) bind S.boolean()
+            .catch(PlatformDefaultSettings::notificationVibration)
     },
     factory = {
         PlatformAppSettingsModel(
@@ -111,6 +115,7 @@ private val AndroidSettingsSchema = S.typeSafeObject(
             blockAddWhenLoading = it[AppSettingsModel::blockAddWhenLoading],
 
             browserIconInLauncher = it[AppSettingsModel::browserIconInLauncher],
+            notificationVibration = it[AppSettingsModel::notificationVibration],
         )
     }
 ).asSettingsSchema()
