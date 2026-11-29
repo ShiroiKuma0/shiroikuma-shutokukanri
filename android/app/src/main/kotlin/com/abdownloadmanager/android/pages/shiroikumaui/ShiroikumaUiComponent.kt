@@ -293,7 +293,7 @@ class ShiroikumaUiComponent(
         backedBy = uiSettings.textSizeScale,
         possibleValues = listOf(0.8f, 0.9f, 1f, 1.1f, 1.25f, 1.5f),
         renderMode = EnumConfigurable.RenderMode.Spinner,
-        describe = { "${(it * 100).roundToInt()}%".asStringSource() },
+        itemTitle = { "${(it * 100).roundToInt()}%".asStringSource() },
     )
 
     val entries: List<Entry> = buildList {
