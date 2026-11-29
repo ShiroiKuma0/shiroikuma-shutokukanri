@@ -47,7 +47,7 @@ object SliderConfigurableRenderer : ConfigurableRenderer<SliderConfigurable> {
                 .padding(configurableUiProps.itemPaddingValues),
             title = {
                 Column {
-                    TitleAndDescription(configurable, true)
+                    TitleAndDescription(configurable)
                 }
             },
             value = {},
