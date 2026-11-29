@@ -361,6 +361,7 @@ class MainComponent(
                         ShiroikumaUiComponent(
                             ctx = ctx,
                             pageManager = this,
+                            settingsPageManager = this,
                             notificationSender = this,
                         )
                     )

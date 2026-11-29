@@ -62,11 +62,8 @@ fun RadioButton(
             Modifier.matchParentSize()
                 .border(
                     1.dp,
-                    if (value) {
-                        myColors.primaryGradient
-                    } else {
-                        SolidColor(LocalContentColor.current / uncheckedAlpha)
-                    },
+                    // 白い熊: a selection mark in its own roles
+                    SolidColor(com.abdownloadmanager.shared.ui.theme.sk.skColor(if (value) com.abdownloadmanager.shared.ui.theme.sk.SkRole.RADIO_ON else com.abdownloadmanager.shared.ui.theme.sk.SkRole.RADIO_OFF)),
                     shape
                 )
         )
@@ -82,7 +79,7 @@ fun RadioButton(
                 .alpha(animateFloatAsState(if (value) 1f else 0f).value)
                 .padding(4.dp)
                 .clip(shape)
-                .background(myColors.primaryGradient)
+                .background(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.RADIO_ON))
             Spacer(m)
         }
     }

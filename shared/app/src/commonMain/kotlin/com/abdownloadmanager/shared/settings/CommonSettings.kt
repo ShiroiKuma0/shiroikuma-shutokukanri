@@ -512,7 +512,11 @@ object CommonSettings {
         scope: CoroutineScope,
     ): EnumConfigurable<LanguageInfo?> {
         val currentLanguageName = languageManager.selectedLanguageInStorage
-        val allLanguages = languageManager.languageList.value
+        // 白い熊: only the short list of languages is offered (ui/theme/sk/SkLanguages.kt)
+        val allLanguages = com.abdownloadmanager.shared.ui.theme.sk.skOfferedLanguages(
+            languageManager.languageList.value,
+            currentLanguageName.value,
+        )
         return EnumConfigurable(
             title = Res.string.settings_language.asStringSource(),
             description = EmptyStringSource,

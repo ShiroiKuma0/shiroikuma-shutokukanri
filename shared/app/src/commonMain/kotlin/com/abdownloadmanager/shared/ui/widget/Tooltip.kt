@@ -78,11 +78,11 @@ fun TooltipPopup(
                 .widthIn(max = 240.dp)
                 .shadow(4.dp, shape)
                 .clip(shape)
-                .border(1.dp, myColors.onSurface / 0.1f, shape)
-                .background(myColors.surface)
+                .border(1.dp, com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TOAST_FRAME), shape)
+                .background(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TOAST_GROUND))
                 .padding(8.dp)
         ) {
-            WithContentColor(myColors.onSurface) {
+            WithContentColor(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TOAST_TEXT)) {
                 Text(
                     content,
                     fontSize = myTextSizes.base,

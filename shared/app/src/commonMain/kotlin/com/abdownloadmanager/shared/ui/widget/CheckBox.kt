@@ -76,7 +76,8 @@ fun CheckBox(
         val borderColor = if (isFocused) {
             myColors.focusedBorderColor
         } else {
-            LocalContentColor.current / uncheckedAlpha
+            // 白い熊: a selection mark in its own roles
+            com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.CHECK_OFF)
         }
         Spacer(
             Modifier.matchParentSize()
@@ -92,13 +93,13 @@ fun CheckBox(
             val m = Modifier
                 .fillMaxSize()
                 .alpha(animateFloatAsState(if (value) 1f else 0f).value)
-                .background(myColors.primaryGradient)
+                .background(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.CHECK_ON))
             if (it) {
                 MyIcon(
                     MyIcons.check,
                     contentDescription = null,
                     modifier = m,
-                    tint = myColors.onPrimaryGradient,
+                    tint = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.CHECK_MARK),
                 )
             } else {
                 Spacer(m)

@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.automation
 
+import com.abdownloadmanager.android.util.SkS
+
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
@@ -8,7 +10,6 @@ import android.os.SystemClock
 internal const val AUTOMATION_APP_LABEL = "白い熊 取得管理"
 
 /** What the counts count. This app walks categories, so: 区分. */
-internal const val AUTOMATION_UNIT = "区分"
 
 /**
  * The one progress sender, shared by both automation doors.
@@ -70,11 +71,11 @@ internal class AutomationProgressSender(
                 addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 idExtras.forEach { putExtra(it, correlationId) }
                 putExtra("app", AUTOMATION_APP_LABEL)
-                putExtra("text", "$AUTOMATION_UNIT $done/$total — $label")
+                putExtra("text", "${SkS.automationUnit.get()} $done/$total — $label")
                 // the POSITION of the category being written, never a count of finished ones
                 putExtra("current", done.toLong())
                 putExtra("total", total.toLong())
-                putExtra("unit", AUTOMATION_UNIT)
+                putExtra("unit", SkS.automationUnit.get())
             }
         )
     }

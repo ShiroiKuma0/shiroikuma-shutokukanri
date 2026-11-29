@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.automation
 
+import com.abdownloadmanager.android.util.SkS
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -201,7 +203,7 @@ class AutomationDataService : Service() {
             reply("ERROR:cancelled")
             return
         }
-        progress.send(cats.size, cats.size, "完了", force = true)
+        progress.send(cats.size, cats.size, SkS.automationDone.get(), force = true)
         reply("OK:${counting.written}|${cats.size} categories")
     }
 
@@ -307,10 +309,10 @@ class AutomationDataService : Service() {
     private fun notification(importing: Boolean): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager?.createNotificationChannel(
-            NotificationChannel(CHANNEL, "自動化データ", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, SkS.automationChannel.get(), NotificationManager.IMPORTANCE_LOW)
         )
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle(if (importing) "設定を戻している" else "設定を書き出している")
+            .setContentTitle(if (importing) SkS.automationImporting.get() else SkS.automationExporting.get())
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setOngoing(true)
             .build()

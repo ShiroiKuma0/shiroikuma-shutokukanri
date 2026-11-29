@@ -134,6 +134,7 @@ fun PageTitle(
         text = title,
         fontWeight = FontWeight.Bold,
         fontSize = myTextSizes.xl,
+        color = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BAR_TITLE),
         maxLines = 1,
         modifier = Modifier
             .padding(start = mySpacings.largeSpace)

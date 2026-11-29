@@ -91,7 +91,7 @@ fun AboutPage(
                         .navigationBarsPadding()
                         .padding(horizontal = mySpacings.largeSpace)
                         .padding(bottom = mySpacings.largeSpace)
-                        .border(1.dp, myColors.onBackground / 0.15f, shape)
+                        .border(com.abdownloadmanager.shared.ui.theme.sk.SK_FRAME_REGULAR, com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BUTTON_FRAME), shape)
                         .clip(shape)
                         .background(myColors.surface)
                 ) {
@@ -380,20 +380,21 @@ private fun AboutPageListItemButton(
         MyIcon(
             icon = icon,
             contentDescription = null,
+            // 白い熊: coloured by what the row does; the row opens something, so it ends in ›
+            tint = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.skIconRoleFor(icon).role),
             modifier = Modifier.size(24.dp)
         )
         Spacer(Modifier.width(8.dp))
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(
                 title.rememberString(),
                 fontSize = myTextSizes.base,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(4.dp))
-            WithContentAlpha(0.75f) {
-                Text(description.rememberString())
-            }
+            Text(description.rememberString(), color = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TEXT_NOTE))
         }
+        Text("›", fontSize = myTextSizes.lg, fontWeight = FontWeight.Bold)
     }
 }
 

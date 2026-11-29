@@ -30,6 +30,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.coerceAtLeast
 import com.abdownloadmanager.shared.ui.configurable.Configurable
 import com.abdownloadmanager.shared.ui.configurable.Help
 import com.abdownloadmanager.shared.ui.configurable.isConfigEnabled
@@ -117,6 +118,14 @@ fun <T> TitleAndDescription(
             }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            // 白い熊: every settings row has an icon, coloured by what the row is about and
+            // sized by its label (1.25 × the text, never under 18 dp)
+            val rowIcon = remember(cfg.title) { com.abdownloadmanager.shared.ui.theme.sk.skIconForSetting(cfg.title) }
+            val rowIconSize = with(androidx.compose.ui.platform.LocalDensity.current) {
+                (myTextSizes.base * 1.25f).toDp().coerceAtLeast(18.dp)
+            }
+            com.abdownloadmanager.shared.ui.theme.sk.SkRoleIcon(rowIcon, Modifier.size(rowIconSize))
+            Spacer(Modifier.size(rowIconSize / 2))
             Text(
                 cfg.title.rememberString(),
                 fontSize = myTextSizes.base,

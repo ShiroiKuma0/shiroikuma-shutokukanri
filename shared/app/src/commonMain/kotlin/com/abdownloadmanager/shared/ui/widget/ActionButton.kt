@@ -45,43 +45,20 @@ fun ActionButton(
     start: (@Composable RowScope.() -> Unit)? = null,
     end: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    val shape = myShapes.defaultRounded
-    val borderColor = if (isFocused) focusedBorderColor else borderColor
-    Row(
-        modifier
-            .heightIn(mySpacings.thumbSize)
-            .border(1.dp, if (enabled) borderColor else disabledBorderColor, shape)
-            .clip(shape)
-            .background(if (enabled) backgroundColor else disabledBackgroundColor)
-            .combinedClickable(
-                enabled = enabled,
-                interactionSource = interactionSource,
-                indication = LocalIndication.current,
-                role = Role.Button,
-                onClick = onClick,
-                onLongClick = onLongClick
-            )
-            .padding(contentPadding),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        WithContentColor(contentColor) {
-            WithContentAlpha(if (enabled) 1f else 0.5f) {
-                start?.let {
-                    it()
-                }
-                Text(
-                    text = text,
-                    modifier = Modifier,
-                    fontSize = myTextSizes.base,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-                end?.let {
-                    it()
-                }
-            }
-        }
-    }
+    // 白い熊: every button is an outlined pill, drawn from the role table. A caller that asks
+    // for the error colour, or whose label deletes, gets the delete pill.
+    val asksForError = (borderColor as? SolidColor)?.value == myColors.error ||
+        contentColor == myColors.error
+    com.abdownloadmanager.shared.ui.theme.sk.SkPill(
+        text = text,
+        modifier = modifier,
+        enabled = enabled,
+        destructive = asksForError || com.abdownloadmanager.shared.ui.theme.sk.skIsDeleteLabel(text),
+        onClick = onClick,
+        onLongClick = onLongClick,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        start = start,
+        end = end,
+    )
 }

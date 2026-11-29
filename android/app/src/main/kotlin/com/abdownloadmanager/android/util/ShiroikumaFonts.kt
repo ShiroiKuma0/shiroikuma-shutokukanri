@@ -15,8 +15,6 @@ import java.io.File
 object ShiroikumaFonts {
     /** Sentinel value for the built-in monospace family (can't collide with a filename). */
     const val MONOSPACE = "@monospace"
-    const val DEFAULT_DISPLAY_NAME = "既定"
-    private const val MONOSPACE_DISPLAY_NAME = "等幅"
 
     private val FONT_EXTENSIONS = setOf("ttf", "otf")
     private val familyCache = HashMap<String, FontFamily>()
@@ -29,8 +27,8 @@ object ShiroikumaFonts {
 
     /** Built-in families + every font the user has imported. */
     fun availableFonts(context: Context): List<FontOption> = buildList {
-        add(FontOption(DEFAULT_DISPLAY_NAME, ""))
-        add(FontOption(MONOSPACE_DISPLAY_NAME, MONOSPACE))
+        add(FontOption(SkS.fontDefault.get(), ""))
+        add(FontOption(SkS.fontMonospace.get(), MONOSPACE))
         fontsDir(context).listFiles()
             ?.filter { it.isFile && it.extension.lowercase() in FONT_EXTENSIONS }
             ?.sortedBy { it.name.lowercase() }
@@ -38,8 +36,8 @@ object ShiroikumaFonts {
     }
 
     fun displayName(fileName: String): String = when {
-        fileName.isEmpty() -> DEFAULT_DISPLAY_NAME
-        fileName == MONOSPACE -> MONOSPACE_DISPLAY_NAME
+        fileName.isEmpty() -> SkS.fontDefault.get()
+        fileName == MONOSPACE -> SkS.fontMonospace.get()
         else -> File(fileName).nameWithoutExtension
     }
 

@@ -5,7 +5,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.datastore.core.DataStore
 import arrow.optics.Lens
 import com.abdownloadmanager.shared.util.ConfigBaseSettingsByJson
-import com.abdownloadmanager.shared.util.ui.MyColors
+import com.abdownloadmanager.shared.ui.theme.sk.SkPalette
+import com.abdownloadmanager.shared.ui.theme.sk.SkRole
 import kotlinx.serialization.Serializable
 
 /**
@@ -37,46 +38,75 @@ data class ShiroikumaUiModel(
     val error: Long? = null,
     val warning: Long? = null,
     val info: Long? = null,
+    // every other colour role of the role table, by the role's key (ARGB; absent = its default).
+    // The twelve fields above are the older store of the foundation roles and are still read.
+    val roles: Map<String, Long> = emptyMap(),
+    // the UI page: the order of its sections (keys; empty = the default order) and the open ones
+    val sectionOrder: List<String> = emptyList(),
+    val sectionsOpen: List<String> = emptyList(),
 ) {
     companion object {
         fun default() = ShiroikumaUiModel()
     }
 
-    /** The active theme with every set override applied. */
-    fun applyTo(base: MyColors): MyColors {
-        fun c(override: Long?, fallback: Color) = override?.let { Color(it) } ?: fallback
-        return base.copy(
-            background = c(background, base.background),
-            onBackground = c(onBackground, base.onBackground),
-            surface = c(surface, base.surface),
-            onSurface = c(onSurface, base.onSurface),
-            primary = c(primary, base.primary),
-            // variants follow an overridden base color so gradients stay coherent
-            primaryVariant = c(primary, base.primaryVariant),
-            onPrimary = c(onPrimary, base.onPrimary),
-            secondary = c(secondary, base.secondary),
-            secondaryVariant = c(secondary, base.secondaryVariant),
-            onSecondary = c(onSecondary, base.onSecondary),
-            success = c(success, base.success),
-            error = c(error, base.error),
-            warning = c(warning, base.warning),
-            info = c(info, base.info),
-        )
+    private fun legacy(key: String): Long? = when (key) {
+        "background" -> background
+        "onBackground" -> onBackground
+        "surface" -> surface
+        "onSurface" -> onSurface
+        "primary" -> primary
+        "onPrimary" -> onPrimary
+        "secondary" -> secondary
+        "onSecondary" -> onSecondary
+        "success" -> success
+        "error" -> error
+        "warning" -> warning
+        "info" -> info
+        else -> null
     }
+
+    private fun withoutLegacy(key: String): ShiroikumaUiModel = when (key) {
+        "background" -> copy(background = null)
+        "onBackground" -> copy(onBackground = null)
+        "surface" -> copy(surface = null)
+        "onSurface" -> copy(onSurface = null)
+        "primary" -> copy(primary = null)
+        "onPrimary" -> copy(onPrimary = null)
+        "secondary" -> copy(secondary = null)
+        "onSecondary" -> copy(onSecondary = null)
+        "success" -> copy(success = null)
+        "error" -> copy(error = null)
+        "warning" -> copy(warning = null)
+        "info" -> copy(info = null)
+        else -> this
+    }
+
+    /** The stored colour of a role, or null while it follows its default. */
+    fun roleOverride(role: SkRole): Long? = roles[role.key] ?: legacy(role.key)
+
+    /** Set a role, or — with null — send it back to its default. */
+    fun withRole(role: SkRole, argb: Long?): ShiroikumaUiModel {
+        val cleared = withoutLegacy(role.key)
+        return cleared.copy(roles = if (argb == null) roles - role.key else roles + (role.key to argb))
+    }
+
+    /** Every role back to its default. */
+    fun withoutRoles(): ShiroikumaUiModel = SkRole.entries
+        .fold(this) { model, role -> model.withoutLegacy(role.key) }
+        .copy(roles = emptyMap())
+
+    /** The colours in force: every stored override over the role table's defaults. */
+    fun palette(): SkPalette = SkPalette(
+        buildMap {
+            for (role in SkRole.entries) roleOverride(role)?.let { put(role.key, it) }
+        }
+    )
 }
 
 private fun <T> lensOf(
     get: (ShiroikumaUiModel) -> T,
     set: (ShiroikumaUiModel, T) -> ShiroikumaUiModel,
 ): Lens<ShiroikumaUiModel, T> = Lens(get, set)
-
-private fun colorLens(
-    get: (ShiroikumaUiModel) -> Long?,
-    set: (ShiroikumaUiModel, Long?) -> ShiroikumaUiModel,
-): Lens<ShiroikumaUiModel, Color?> = Lens(
-    get = { model -> get(model)?.let { Color(it) } },
-    set = { model, color -> set(model, color?.toArgb()?.toUInt()?.toLong()) },
-)
 
 class ShiroikumaUiSettings(
     dataStore: DataStore<ShiroikumaUiModel>,
@@ -87,16 +117,22 @@ class ShiroikumaUiSettings(
     val textSizeScale = from(lensOf({ it.textSizeScale }, { s, v -> s.copy(textSizeScale = v) }))
     val listItemSpacing = from(lensOf({ it.listItemSpacing }, { s, v -> s.copy(listItemSpacing = v) }))
 
-    val background = from(colorLens({ it.background }, { s, v -> s.copy(background = v) }))
-    val onBackground = from(colorLens({ it.onBackground }, { s, v -> s.copy(onBackground = v) }))
-    val surface = from(colorLens({ it.surface }, { s, v -> s.copy(surface = v) }))
-    val onSurface = from(colorLens({ it.onSurface }, { s, v -> s.copy(onSurface = v) }))
-    val primary = from(colorLens({ it.primary }, { s, v -> s.copy(primary = v) }))
-    val onPrimary = from(colorLens({ it.onPrimary }, { s, v -> s.copy(onPrimary = v) }))
-    val secondary = from(colorLens({ it.secondary }, { s, v -> s.copy(secondary = v) }))
-    val onSecondary = from(colorLens({ it.onSecondary }, { s, v -> s.copy(onSecondary = v) }))
-    val success = from(colorLens({ it.success }, { s, v -> s.copy(success = v) }))
-    val error = from(colorLens({ it.error }, { s, v -> s.copy(error = v) }))
-    val warning = from(colorLens({ it.warning }, { s, v -> s.copy(warning = v) }))
-    val info = from(colorLens({ it.info }, { s, v -> s.copy(info = v) }))
+    val sectionOrder = from(lensOf({ it.sectionOrder }, { s, v -> s.copy(sectionOrder = v) }))
+    val sectionsOpen = from(lensOf({ it.sectionsOpen }, { s, v -> s.copy(sectionsOpen = v) }))
+
+    private val roleFlows = HashMap<SkRole, kotlinx.coroutines.flow.MutableStateFlow<Color?>>()
+
+    /** The override of one role as a flow: null while the role follows its default. */
+    fun role(role: SkRole) = roleFlows.getOrPut(role) {
+        from(
+            Lens(
+                get = { model -> model.roleOverride(role)?.let { Color(it) } },
+                set = { model, color -> model.withRole(role, color?.toArgb()?.toUInt()?.toLong()) },
+            )
+        )
+    }
+
+    fun resetAllRoles() {
+        data.value = data.value.withoutRoles()
+    }
 }

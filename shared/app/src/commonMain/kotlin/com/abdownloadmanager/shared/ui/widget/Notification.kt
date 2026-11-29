@@ -137,8 +137,8 @@ private fun RenderNotification(
         .height(IntrinsicSize.Max)
         .fillMaxWidth()
         .clip(shape)
-        .border(1.dp, myColors.onSurface, shape)
-        .background(myColors.menuGradientBackground, shape)
+        .border(1.dp, com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TOAST_FRAME), shape)
+        .background(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TOAST_GROUND), shape)
         .padding(10.dp)
     ) {
         NotificationIcon(
@@ -152,12 +152,14 @@ private fun RenderNotification(
             .padding(horizontal = 8.dp)
             .padding(vertical = 2.dp)
             .width(1.dp)
-            .background(myColors.onSurface/20)
+            .background(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TOAST_TEXT) / 20)
         )
-        Column {
-            NotificationTitle(notificationModel)
-            Spacer(Modifier.size(4.dp))
-            NotificationDescription(notificationModel)
+        com.abdownloadmanager.shared.util.ui.WithContentColor(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.TOAST_TEXT)) {
+            Column {
+                NotificationTitle(notificationModel)
+                Spacer(Modifier.size(4.dp))
+                NotificationDescription(notificationModel)
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.automation
 
+import com.abdownloadmanager.android.util.SkS
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -222,7 +224,7 @@ class StateExportReceiver : BroadcastReceiver(), KoinComponent {
             runCatching { part.delete() }
         }
         val bytes = target.length()
-        progress.send(cats.size, cats.size, "完了", force = true)
+        progress.send(cats.size, cats.size, SkS.automationDone.get(), force = true)
         reply("OK:${target.absolutePath}|$bytes|${ShiroikumaExport.humanSize(bytes)}|${cats.size} categories")
     }
 

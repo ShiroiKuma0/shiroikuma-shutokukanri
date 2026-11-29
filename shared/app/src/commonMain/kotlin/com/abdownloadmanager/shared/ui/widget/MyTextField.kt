@@ -47,11 +47,10 @@ fun MyTextField(
     onTextChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier,
-    background: Color = myColors.surface,
-    contentColor: Color = myColors.getContentColorFor(background).takeIf { it.isSpecified }
-        ?: LocalContentColor.current,
-    focusedBorderColor: Color = myColors.primary,
-    borderColor: Color = myColors.onBackground / 0.1f,
+    background: Color = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.FIELD_GROUND),
+    contentColor: Color = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.FIELD_TEXT),
+    focusedBorderColor: Color = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.FIELD_FOCUS),
+    borderColor: Color = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.FIELD_FRAME),
     shape: Shape = myShapes.defaultRounded,
     textPadding: PaddingValues = PaddingValues(8.dp),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
@@ -150,7 +149,7 @@ fun MyTextField(
                     it()
                 }
             },
-            cursorBrush = SolidColor(myColors.primary),
+            cursorBrush = SolidColor(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.FIELD_CURSOR)),
             keyboardActions = keyboardActions,
             keyboardOptions = keyboardOptions,
         )

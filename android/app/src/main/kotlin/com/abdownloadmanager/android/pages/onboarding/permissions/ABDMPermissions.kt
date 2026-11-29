@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.pages.onboarding.permissions
 
+import com.abdownloadmanager.android.util.SkS
+
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -78,8 +80,8 @@ object ABDMPermissions {
     // lets the app draw its own themed flash notifications over other apps,
     // instead of the unstylable white system toast
     val DisplayOverOtherAppsPermission = AppPermission(
-        title = "他のアプリの上に表示".asStringSource(),
-        description = "アプリの外にいるときも、完了通知を黒地に黄色の枠で表示する。許可しないと、標準の白いトーストになる。".asStringSource(),
+        title = SkS.overlayPermission.source(),
+        description = SkS.overlayPermissionDesc.source(),
         icon = MyIcons.info,
         isOptional = true,
         permissions = listOf(),
