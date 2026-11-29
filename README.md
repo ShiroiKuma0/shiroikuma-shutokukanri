@@ -6,27 +6,35 @@
 
 **AB Download Manager in 白い熊 black and yellow — Android only, restyled end to end.**
 
-A fork of [AB Download Manager](https://github.com/amir1376/ab-download-manager) with **major additions**: a pure-yellow-on-black 白い熊 theme, a full appearance-tuning settings page (12 settable colors, external fonts, text-size and UI scale, list spacing), category-based settings export/import with headless automation and a verified data door that lets 白い熊 応用管理 back the app up with its data and restore it onto a wiped phone, fork-styled dialogs and notifications that follow you out of the app, and a traced black–yellow icon.
+A fork of [AB Download Manager](https://github.com/amir1376/ab-download-manager) with **major additions**: an always-on pure-yellow-on-black look in which every button is an outlined pill and every colour a settable role, a folding appearance page with a draggable index (72 colour roles, external fonts, text-size and UI scale, list spacing), an app-language picker with flags, category-based settings export/import with headless automation and a verified data door that lets 白い熊 応用管理 back the app up with its data and restore it onto a wiped phone, fork-styled dialogs and notifications that follow you out of the app, and a traced black–yellow icon.
 
 Installs **side-by-side** with the official app (app id `shiroikuma.shutokukanri`).
 
-**📥 Latest release: [`1.10.4+002`](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases) · [changelog »](CHANGELOG.md)
+**📥 Latest release: [`1.11.4+004`](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases) · [changelog »](CHANGELOG.md)
 
 </div>
 
 ---
 
-## 🖤💛 The 白い熊 theme
+## 🖤💛 Always black and yellow
 
-A new built-in theme (`shiroikuma`) — pure black `#000000` backgrounds and surfaces, pure yellow `#FFFF00` text, icons, accents, and borders. It is the default on fresh installs, and a one-time seed switches existing installs over. Every yellow in the app is the pure `#FFFF00`, never a washed-out material tone.
+There is no theme picker any more: the app is black `#000000` with pure yellow `#FFFF00` text, icons and frames, everywhere, and every yellow is the pure one, never a washed-out material tone. Other colours appear only where they mean something — green for success and for what starts or downloads, red for errors and for what deletes, orange for warnings and for what copies or shares, blue for information and for files and places.
+
+## 💊 Pills, switches and menus you can read at a glance
+
+**Every button is an outlined pill, never a filled slab.** The main action of a dialog has a thick frame and a bold label, every other a thin one, and a button that deletes is red. Switches are outlined pills with a dot. Menus are columns of full-width pills, each with its icon inside, **coloured by what the row does**, so a menu is read by colour before it is read by word. Settings rows carry icons too, and a row that opens a screen is a pill ending in ›.
 
 ## 🎛️ 白い熊 取得管理 UI — an appearance page that tunes everything
 
-A dedicated settings page (top of Settings, or long-press the home hamburger): theme picker, UI scale, **12 individually settable colors** layered over the active theme (picker sheet with hex entry, RGB sliders, palette, and per-color theme-default reset), **external font import** (`.ttf`/`.otf`, every font option previewed in its own glyphs), text-size scale, and download-list item spacing. All of it persists and applies app-wide, live.
+A dedicated page (top of Settings, or long-press the home hamburger), built as a **folding accordion with a draggable index**: a grid of small chips, one per section, jumps to a section on a tap and reorders the page on a long-press drag. Inside: **72 colour roles**, each set where it belongs — buttons, dialogs, switches, text fields, menus, check boxes, messages, the page itself — with a picker sheet (hex entry, RGB sliders, palette) and a one-tap reset per colour; **external font import** (`.ttf`/`.otf`, every font previewed in its own glyphs); text-size scale; UI scale; download-list spacing. Everything applies live, persists, and travels in the export.
+
+## 🌐 App language, first on the page
+
+The first section sets the app's own language: 日本語 and English pinned on top, and under them a scrolling box with the other well-translated languages, each with its flag, its name in its own words and its tag. The fork's own screens are fully translated in English and Japanese.
 
 ## 📤 Category-based settings export/import
 
-The first section of the UI page saves and restores **every settable item in the app** — appearance (theme, colors, and the font files themselves, separately selectable), general, download, notification, system/API, proxy, per-host settings, download categories, and browser bookmarks — as a ZIP of plain JSON, one file per selectable category, named `shiroikuma-shutokukanri_<yyyy-MM-dd_HH-mm-ss>.zip`. A settable export directory is queried on page open for the latest export; imports merge instead of wiping, tolerate missing keys, and offer an in-place restart.
+The first section of the UI page saves and restores **every settable item in the app** — appearance (every colour role, the page's own arrangement, and the font files themselves, separately selectable), general, download, notification, system/API, proxy, per-host settings, download categories, and browser bookmarks — as a ZIP of plain JSON, one file per selectable category, named `shiroikuma-shutokukanri_<yyyy-MM-dd_HH-mm-ss>.zip`. A settable export directory is queried on page open for the latest export; imports merge instead of wiping, tolerate missing keys, and offer an in-place restart.
 
 ## 🤖 保存復元 automation — headless export, no token required
 
@@ -56,7 +64,7 @@ still selects.
 
 ## 🟨 Fork-styled chrome
 
-Every dialog (add, edit, queues, categories, download info, finished, updater, prompts, …) and every in-app flash notification carries the fork's solid yellow border, drawn from the active theme so it follows your color overrides too.
+Every dialog (add, edit, queues, categories, download info, finished, updater, prompts, …) and every in-app flash notification carries the fork's solid yellow border, drawn from colour roles of their own, so each follows the colours you set.
 
 ## 🔔 The finished-download box, outside the app too
 
