@@ -12,6 +12,9 @@ import com.abdownloadmanager.android.storage.ShiroikumaUiSettings
 import com.abdownloadmanager.android.util.ShiroikumaFonts
 import com.abdownloadmanager.shared.storage.SupportedSizeUnits
 import com.abdownloadmanager.shared.ui.theme.ThemeManager
+import com.abdownloadmanager.shared.ui.theme.sk.SkRole
+import com.abdownloadmanager.shared.ui.theme.sk.SkText
+import com.abdownloadmanager.android.util.SkS
 import com.abdownloadmanager.shared.util.category.Category
 import com.abdownloadmanager.shared.util.category.CategoryManager
 import com.abdownloadmanager.shared.util.category.CategoryStorage
@@ -97,21 +100,24 @@ object ShiroikumaExport : KoinComponent {
      */
     enum class Cat(
         val id: String,
-        val label: String,
+        private val text: SkText,
         val parentId: String? = null,
         val defaultOn: Boolean = true,
     ) {
-        APPEARANCE("appearance", "外観（テーマ・色・書体）"),
+        APPEARANCE("appearance", SkS.catAppearance),
         // the imported .ttf/.otf files themselves — the one bulky part of the backup
-        APPEARANCE_FONTS("appearance.fonts", "書体ファイル", parentId = "appearance"),
-        GENERAL("general", "一般（言語・表示・単位）"),
-        DOWNLOAD("download", "ダウンロード設定"),
-        NOTIFICATIONS("notifications", "通知"),
-        SYSTEM("system", "システム（起動・API）"),
-        PROXY("proxy", "プロキシ"),
-        PER_HOST("perhost", "サイト別設定"),
-        CATEGORIES("categories", "取得カテゴリ"),
-        BOOKMARKS("bookmarks", "ブックマーク");
+        APPEARANCE_FONTS("appearance.fonts", SkS.catFonts, parentId = "appearance"),
+        GENERAL("general", SkS.catGeneral),
+        DOWNLOAD("download", SkS.catDownload),
+        NOTIFICATIONS("notifications", SkS.catNotifications),
+        SYSTEM("system", SkS.catSystem),
+        PROXY("proxy", SkS.catProxy),
+        PER_HOST("perhost", SkS.catPerHost),
+        CATEGORIES("categories", SkS.catCategories),
+        BOOKMARKS("bookmarks", SkS.catBookmarks);
+
+        /** The category's name in the app's language. */
+        val label: String get() = text.get()
 
         val parent: Cat? get() = parentId?.let(::byId)
         val children: List<Cat> get() = entries.filter { it.parentId == id }
@@ -165,32 +171,27 @@ object ShiroikumaExport : KoinComponent {
             { el -> el.jsonPrimitive.content.enumValueOrNull<SupportedSizeUnits>()?.let { flow.value = it } },
         )
 
-    /** Theme selections go through the ThemeManager so an import takes effect live. */
-    private fun themeField(name: String, current: () -> String, apply: (String) -> Unit) =
-        Field(name, { JsonPrimitive(current()) }, { apply(it.jsonPrimitive.content) })
+    private fun stringListField(name: String, flow: MutableStateFlow<List<String>>) =
+        Field(
+            name,
+            { kotlinx.serialization.json.JsonArray(flow.value.map(::JsonPrimitive)) },
+            { el ->
+                flow.value = (el as? kotlinx.serialization.json.JsonArray)
+                    ?.map { it.jsonPrimitive.content } ?: emptyList()
+            },
+        )
 
     private fun fieldsFor(cat: Cat): List<Field> = when (cat) {
         Cat.APPEARANCE -> listOf(
-            themeField("theme", { appSettings.theme.value }, themeManager::setTheme),
-            themeField("defaultDarkTheme", { appSettings.defaultDarkTheme.value }, themeManager::setDarkTheme),
-            themeField("defaultLightTheme", { appSettings.defaultLightTheme.value }, themeManager::setLightTheme),
             floatField("uiScale", appSettings.uiScale),
             stringField("fontFile", uiSettings.fontFile),
             floatField("textSizeScale", uiSettings.textSizeScale),
             intField("listItemSpacing", uiSettings.listItemSpacing),
-            colorField("background", uiSettings.background),
-            colorField("onBackground", uiSettings.onBackground),
-            colorField("surface", uiSettings.surface),
-            colorField("onSurface", uiSettings.onSurface),
-            colorField("primary", uiSettings.primary),
-            colorField("onPrimary", uiSettings.onPrimary),
-            colorField("secondary", uiSettings.secondary),
-            colorField("onSecondary", uiSettings.onSecondary),
-            colorField("success", uiSettings.success),
-            colorField("error", uiSettings.error),
-            colorField("warning", uiSettings.warning),
-            colorField("info", uiSettings.info),
-        )
+            // the UI page's own arrangement travels with the colours
+            stringListField("sectionOrder", uiSettings.sectionOrder),
+            stringListField("sectionsOpen", uiSettings.sectionsOpen),
+            // every colour role, by its key — the first twelve keep the names older exports used
+        ) + SkRole.entries.map { colorField(it.key, uiSettings.role(it)) }
 
         Cat.GENERAL -> listOf(
             nullableStringField("language", appSettings.selectedLanguage),
@@ -466,7 +467,7 @@ object ShiroikumaExport : KoinComponent {
             }
             if (n >= 0) parts.add("${cat.label}: $n")
         }
-        return if (parts.isEmpty()) "（何も取り込めなかった）" else parts.joinToString("\n")
+        return if (parts.isEmpty()) SkS.importNothing.get() else parts.joinToString("\n")
     }
 
     /** Restore the font files; returns how many were written. */

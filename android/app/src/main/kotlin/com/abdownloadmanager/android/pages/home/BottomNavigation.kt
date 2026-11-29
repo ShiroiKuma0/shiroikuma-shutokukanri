@@ -316,20 +316,14 @@ private fun MainBottonNavigationItem(
             contentDescription = contentDescription.rememberString(),
             modifier = Modifier
                 .shadow(4.dp, shape)
+                // 白い熊: the main action of the home screen — a thick ring, never filled
                 .border(
-                    1.dp,
-                    myColors.primaryGradient,
+                    com.abdownloadmanager.shared.ui.theme.sk.SK_FRAME_MAIN,
+                    com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BUTTON_MAIN_FRAME),
                     shape,
                 )
                 .clip(shape)
-                .background(myColors.surface)
-                .background(
-                    Brush.linearGradient(
-                        myColors.primaryGradientColors.map {
-                            it / 0.25f
-                        }
-                    )
-                )
+                .background(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BUTTON_GROUND))
                 .clickable(onClick = onClick)
                 .padding(BottomNavigationConstants.DEFAULT_ICON_PADDING.dp)
                 .size(BottomNavigationConstants.DEFAULT_ICON_SIZE.dp)
@@ -350,6 +344,8 @@ private fun BottonNavigationItem(
         MyIcon(
             icon = icon,
             contentDescription = contentDescription.rememberString(),
+            // 白い熊: coloured by what the icon does
+            tint = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.skIconRoleFor(icon).role),
             modifier = Modifier
                 .combinedClickable(
                     onClick = onClick,

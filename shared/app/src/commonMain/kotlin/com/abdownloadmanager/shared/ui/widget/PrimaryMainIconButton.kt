@@ -18,19 +18,11 @@ fun PrimaryMainIconButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val backgroundColor = Brush.horizontalGradient(
-        myColors.primaryGradientColors.map {
-            it / 30
-        }
-    )
-    val borderColor = Brush.horizontalGradient(
-        myColors.primaryGradientColors
-    )
-    val disabledBorderColor = Brush.horizontalGradient(
-        myColors.primaryGradientColors.map {
-            it / 50
-        }
-    )
+    // 白い熊: a ring in the main button's frame colour, never filled
+    val backgroundColor = androidx.compose.ui.graphics.SolidColor(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BUTTON_GROUND))
+    val frame = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BUTTON_MAIN_FRAME)
+    val borderColor = androidx.compose.ui.graphics.SolidColor(frame)
+    val disabledBorderColor = androidx.compose.ui.graphics.SolidColor(frame.copy(alpha = com.abdownloadmanager.shared.ui.theme.sk.SK_DISABLED_ALPHA))
     IconActionButtonWithBrush(
         icon = icon,
         contentDescription = contentDescription,

@@ -6,6 +6,7 @@ import com.abdownloadmanager.shared.util.ui.myColors
 import com.abdownloadmanager.shared.util.ui.theme.myTextSizes
 import com.abdownloadmanager.shared.util.ui.WithContentAlpha
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,15 +52,15 @@ fun AddUrlButton(
         Box(
             Modifier
                 .clip(myShapes.defaultRounded)
-                .background(
-                    myColors.primaryGradient
-                ).padding(4.dp)
+                // 白い熊: outlined, never filled
+                .border(com.abdownloadmanager.shared.ui.theme.sk.SK_FRAME_REGULAR, com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BUTTON_FRAME), myShapes.defaultRounded)
+                .padding(4.dp)
         ) {
             MyIcon(
                 downloadIcon,
                 null,
                 Modifier.size(12.dp),
-                tint = myColors.onPrimaryGradient,
+                tint = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.BUTTON_TEXT),
             )
         }
     }

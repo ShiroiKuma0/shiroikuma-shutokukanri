@@ -30,6 +30,7 @@ import com.abdownloadmanager.shared.ui.ProvideSizeUnits
 import com.abdownloadmanager.shared.ui.configurable.ConfigurableRendererRegistry
 import com.abdownloadmanager.shared.ui.theme.ABDownloaderTheme
 import com.abdownloadmanager.shared.ui.theme.ThemeManager
+import com.abdownloadmanager.shared.ui.theme.sk.LocalSkPalette
 import com.abdownloadmanager.shared.ui.widget.NotificationArea
 import com.abdownloadmanager.shared.ui.widget.NotificationManager
 import com.abdownloadmanager.shared.ui.widget.ProvideLanguageManager
@@ -115,9 +116,9 @@ fun ABDMThemedEnvironment(
                     val myColors by themeManager.currentThemeColor.collectAsState()
                     val uiScale by appSettingsStorage.uiScale.collectAsState()
                     val shiroikumaUi by shiroikumaUiSettings.data.collectAsState()
-                    val effectiveColors = remember(myColors, shiroikumaUi) {
-                        shiroikumaUi.applyTo(myColors)
-                    }
+                    // the role table with every stored override; upstream's theme is fed from it
+                    val palette = remember(shiroikumaUi) { shiroikumaUi.palette() }
+                    val effectiveColors = remember(palette) { palette.toMyColors() }
                     val context = LocalContext.current
                     val fontFamily = remember(shiroikumaUi.fontFile) {
                         ShiroikumaFonts.fontFamily(context, shiroikumaUi.fontFile)
@@ -128,7 +129,10 @@ fun ABDMThemedEnvironment(
                         uiScale = uiScale,
                         textSizeScale = shiroikumaUi.textSizeScale,
                     ) {
-                        CompositionLocalProvider(LocalShiroikumaUi provides shiroikumaUi) {
+                        CompositionLocalProvider(
+                            LocalShiroikumaUi provides shiroikumaUi,
+                            LocalSkPalette provides palette,
+                        ) {
                             content()
                         }
                     }

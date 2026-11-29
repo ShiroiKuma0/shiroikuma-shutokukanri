@@ -1,5 +1,10 @@
 package com.abdownloadmanager.android.pages.shiroikumaui
 
+import com.abdownloadmanager.android.util.SkS
+import com.abdownloadmanager.shared.ui.theme.sk.SkPill
+import com.abdownloadmanager.shared.ui.theme.sk.SkRole
+import com.abdownloadmanager.shared.ui.theme.sk.skColor
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -74,7 +79,7 @@ fun ExportImportSheet(component: ShiroikumaUiComponent) {
 
     val dirPicker = rememberAndroidDirectoryPickerLauncher(
         initialDirectory = exportDir.takeIf { it.isNotBlank() },
-        title = "エクスポート先".asStringSource(),
+        title = SkS.exportDir.source(),
         onDirectorySelected = { path ->
             path?.let(component::setExportDir)
         },
@@ -90,7 +95,7 @@ fun ExportImportSheet(component: ShiroikumaUiComponent) {
             header = {
                 SheetHeader(
                     headerTitle = {
-                        SheetTitle("エクスポート / インポート")
+                        SheetTitle(SkS.exportImport.text())
                     }
                 )
             }
@@ -103,9 +108,9 @@ fun ExportImportSheet(component: ShiroikumaUiComponent) {
                     .padding(bottom = 16.dp)
             ) {
                 Text(
-                    "全設定をカテゴリ別に保存・復元する。",
+                    SkS.exportImportDesc.text(),
                     fontSize = myTextSizes.sm,
-                    color = myColors.onSurface / 0.75f,
+                    color = skColor(SkRole.TEXT_NOTE),
                 )
                 Spacer(Modifier.height(12.dp))
 
@@ -119,13 +124,13 @@ fun ExportImportSheet(component: ShiroikumaUiComponent) {
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        "エクスポート先（タップで選択）",
+                        SkS.exportDirTap.text(),
                         fontSize = myTextSizes.xs,
                         color = myColors.primary,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        exportDir.ifBlank { "未設定 — タップして選択" },
+                        exportDir.ifBlank { SkS.exportDirUnsetTap.text() },
                         fontSize = myTextSizes.base,
                         fontWeight = FontWeight.Bold,
                         color = if (exportDir.isBlank()) myColors.error else myColors.onSurface,
@@ -135,7 +140,7 @@ fun ExportImportSheet(component: ShiroikumaUiComponent) {
                 Text(
                     latestStatus.first,
                     fontSize = myTextSizes.sm,
-                    color = if (latestStatus.second) myColors.error else myColors.onSurface / 0.8f,
+                    color = if (latestStatus.second) myColors.error else skColor(SkRole.TEXT_NOTE),
                 )
 
                 Spacer(Modifier.height(12.dp))
@@ -144,7 +149,7 @@ fun ExportImportSheet(component: ShiroikumaUiComponent) {
 
                 val allSelected = ShiroikumaExport.Cat.entries.all { selection[it] == true }
                 CheckRow(
-                    label = "すべて選択",
+                    label = SkS.selectAll.text(),
                     bold = true,
                     checked = allSelected,
                     onChange = { checked ->
@@ -174,13 +179,13 @@ fun ExportImportSheet(component: ShiroikumaUiComponent) {
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PillButton("キャンセル") { state.hide() }
+                    PillButton(SkS.cancel.text()) { state.hide() }
                     Spacer(Modifier.weight(1f))
-                    PillButton("インポート") {
+                    PillButton(SkS.import.text()) {
                         importPicker.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
                     }
                     Spacer(Modifier.width(8.dp))
-                    PillButton("エクスポート") { component.doExport(selected()) }
+                    PillButton(SkS.export.text(), main = true) { component.doExport(selected()) }
                 }
             }
         }
@@ -204,21 +209,21 @@ fun ExportImportInfoDialog(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .border(2.dp, myColors.primary, RoundedCornerShape(16.dp))
-                .background(myColors.background)
+                .border(2.dp, skColor(SkRole.DIALOG_FRAME), RoundedCornerShape(16.dp))
+                .background(skColor(SkRole.DIALOG_GROUND))
                 .padding(20.dp)
         ) {
             Text(
                 info.title,
                 fontSize = myTextSizes.xl,
                 fontWeight = FontWeight.Bold,
-                color = myColors.primary,
+                color = skColor(SkRole.DIALOG_TITLE),
             )
             Spacer(Modifier.height(10.dp))
             Text(
                 info.body,
                 fontSize = myTextSizes.base,
-                color = myColors.primary,
+                color = skColor(SkRole.DIALOG_TEXT),
             )
             Spacer(Modifier.height(16.dp))
             Row(
@@ -227,11 +232,11 @@ fun ExportImportInfoDialog(
             ) {
                 Spacer(Modifier.weight(1f))
                 if (info.isImport) {
-                    PillButton("後で") { component.acknowledgeInfoDialog() }
+                    PillButton(SkS.later.text()) { component.acknowledgeInfoDialog() }
                     Spacer(Modifier.width(8.dp))
-                    PillButton("今すぐ再起動") { component.restartNow() }
+                    PillButton(SkS.restartNow.text(), main = true) { component.restartNow() }
                 } else {
-                    PillButton("OK") { component.acknowledgeInfoDialog() }
+                    PillButton(SkS.ok.text(), main = true) { component.acknowledgeInfoDialog() }
                 }
             }
         }
@@ -249,30 +254,30 @@ fun ShiroikumaConfirmDialog(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .border(2.dp, myColors.primary, RoundedCornerShape(16.dp))
-                .background(myColors.background)
+                .border(2.dp, skColor(SkRole.DIALOG_FRAME), RoundedCornerShape(16.dp))
+                .background(skColor(SkRole.DIALOG_GROUND))
                 .padding(20.dp)
         ) {
             Text(
                 confirm.title,
                 fontSize = myTextSizes.xl,
                 fontWeight = FontWeight.Bold,
-                color = myColors.primary,
+                color = skColor(SkRole.DIALOG_TITLE),
             )
             Spacer(Modifier.height(10.dp))
             Text(
                 confirm.body,
                 fontSize = myTextSizes.base,
-                color = myColors.primary,
+                color = skColor(SkRole.DIALOG_TEXT),
             )
             Spacer(Modifier.height(16.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PillButton("キャンセル", onDismiss)
+                PillButton(SkS.cancel.text(), onClick = onDismiss)
                 Spacer(Modifier.weight(1f))
-                PillButton(confirm.confirmLabel, confirm.onConfirm)
+                PillButton(confirm.confirmLabel, main = true, destructive = confirm.destructive, onClick = confirm.onConfirm)
             }
         }
     }
@@ -315,27 +320,23 @@ private fun ThinDivider() {
         Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(myColors.primary / 0.4f)
+            .background(skColor(SkRole.MENU_DIVIDER))
     )
 }
 
-/** Arcanechat pill: black fill, thin accent border, accent text. */
+/** A button of the panel and its dialogs: the outlined pill, hugging its label. */
 @Composable
-private fun PillButton(text: String, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(50))
-            .border(1.5.dp, myColors.primary, RoundedCornerShape(50))
-            .background(myColors.surface)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text,
-            fontSize = myTextSizes.base,
-            fontWeight = FontWeight.Bold,
-            color = myColors.primary,
-        )
-    }
+private fun PillButton(
+    text: String,
+    main: Boolean = false,
+    destructive: Boolean = false,
+    onClick: () -> Unit,
+) {
+    SkPill(
+        text = text,
+        main = main,
+        destructive = destructive,
+        onClick = onClick,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+    )
 }

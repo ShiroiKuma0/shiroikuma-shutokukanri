@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.pages.settings
 
+import com.abdownloadmanager.android.util.SkS
+
 import com.abdownloadmanager.android.pages.onboarding.permissions.ABDMPermissions
 import com.abdownloadmanager.android.pages.shiroikumaui.ShiroikumaUiPageManager
 import com.abdownloadmanager.android.storage.AppSettingsStorage
@@ -19,8 +21,8 @@ object AndroidSettings {
         shiroikumaUiPageManager: ShiroikumaUiPageManager
     ): NavigatableConfigurable {
         return NavigatableConfigurable(
-            title = "白い熊 取得管理 UI".asStringSource(),
-            description = "色・フォントなど、UI の外観をまとめて設定する。".asStringSource(),
+            title = SkS.uiPageTitle.source(),
+            description = SkS.uiPageRowDesc.source(),
             onRequestNavigate = {
                 shiroikumaUiPageManager.openShiroikumaUiPage()
             },
@@ -69,8 +71,8 @@ object AndroidSettings {
         appSettingsStorage: AppSettingsStorage
     ): BooleanConfigurable {
         return BooleanConfigurable(
-            title = "完了時に振動".asStringSource(),
-            description = "ダウンロードが終わったときに、短く二回振動する。".asStringSource(),
+            title = SkS.vibrateOnFinish.source(),
+            description = SkS.vibrateOnFinishDesc.source(),
             backedBy = appSettingsStorage.notificationVibration,
             describe = {
                 if (it) {

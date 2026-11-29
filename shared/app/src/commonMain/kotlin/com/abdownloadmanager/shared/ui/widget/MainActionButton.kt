@@ -15,28 +15,14 @@ fun PrimaryMainActionButton(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    val backgroundColor = Brush.horizontalGradient(
-        myColors.primaryGradientColors.map {
-            it / 30
-        }
-    )
-    val borderColor = Brush.horizontalGradient(
-        myColors.primaryGradientColors
-    )
-    val disabledBorderColor = Brush.horizontalGradient(
-        myColors.primaryGradientColors.map {
-            it / 50
-        }
-    )
-    ActionButton(
+    // 白い熊: the main action of its block — a 3 dp outlined pill with a bold label, never filled
+    com.abdownloadmanager.shared.ui.theme.sk.SkPill(
         text = text,
         modifier = modifier,
         enabled = enabled,
+        main = true,
+        destructive = com.abdownloadmanager.shared.ui.theme.sk.skIsDeleteLabel(text),
         onClick = onClick,
         onLongClick = onLongClick,
-        backgroundColor = backgroundColor,
-        disabledBackgroundColor = backgroundColor,
-        borderColor = borderColor,
-        disabledBorderColor = disabledBorderColor,
     )
 }

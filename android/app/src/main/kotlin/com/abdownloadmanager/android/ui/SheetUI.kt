@@ -49,7 +49,7 @@ fun ResponsiveDialogScope.SheetUI(
         topEnd = isTopEndFree,
         bottomEnd = isBottomEndFree,
     )
-    WithContentColor(myColors.onSurface) {
+    WithContentColor(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.DIALOG_TEXT)) {
         Column(
             Modifier
                 .padding(
@@ -60,8 +60,8 @@ fun ResponsiveDialogScope.SheetUI(
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .clip(sheetShape)
-                .border(1.dp, myColors.onSurface, sheetShape)
-                .background(myColors.surface)
+                .border(1.dp, com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.DIALOG_FRAME), sheetShape)
+                .background(com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.DIALOG_GROUND))
                 .let { modifier ->
                     val verticalNavigationBarPaddingValues = WindowInsets.navigationBars
                         .only(WindowInsetsSides.Vertical)
@@ -124,6 +124,7 @@ fun SheetTitle(
             text = title,
             fontWeight = FontWeight.Bold,
             fontSize = myTextSizes.xl,
+            color = com.abdownloadmanager.shared.ui.theme.sk.skColor(com.abdownloadmanager.shared.ui.theme.sk.SkRole.DIALOG_TITLE),
             modifier = Modifier,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

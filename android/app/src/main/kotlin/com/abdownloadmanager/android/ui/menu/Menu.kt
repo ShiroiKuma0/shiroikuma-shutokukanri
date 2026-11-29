@@ -65,6 +65,10 @@ fun Menu(
             modifier
         ) {
             val items by menu.items.collectAsState()
+            val hasIcons = items.any {
+                it is MenuItem.ReadableItem && it.icon.collectAsState().value != null
+            }
+            androidx.compose.runtime.CompositionLocalProvider(LocalMenuHasIcons provides hasIcons) {
             for (menuItem in items) {
                 val interactionSource = remember { MutableInteractionSource() }
                 RenderMenuItem(
@@ -77,6 +81,7 @@ fun Menu(
                     },
                     modifier = Modifier.hoverable(interactionSource)
                 )
+            }
             }
         }
     }
@@ -100,49 +105,24 @@ private fun ReactableItem(
         ?.isEnabled
         ?.collectAsState()
         ?.value ?: true
-    Row(
-        modifier
-            .ifThen(!isEnabled) { alpha(0.5f) }
-            .heightIn(mySpacings.thumbSize)
-            .hoverable(interactionSource)
-            .background(
-                when {
-                    (isHovered && isEnabled) || isSelected -> {
-                        myColors.surface
-                    }
-
-                    else -> {
-                        Color.Transparent
-                    }
-                }
-            )
-            .clickable(enabled = isEnabled) {
-                onClick()
-            }
-            .then(itemPadding)
-            .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        icon.let { icon ->
-            if (icon != null) {
-                Spacer(Modifier.width(4.dp))
-                MyIcon(icon, null, iconModifier)
-                Spacer(Modifier.width(16.dp))
-            } else {
-                Spacer(iconModifier)
-            }
-        }
-        Text(
-            title.rememberString(),
-            Modifier.weight(1f),
-            fontSize = myTextSizes.base,
-            softWrap = false,
-            maxLines = 1,
-        )
-        Spacer(Modifier.width(16.dp))
-        extraContent()
-    }
+    // 白い熊: every action row is a full-width outlined pill with its icon inside, coloured by
+    // what the row does. A menu none of whose rows has an icon is a list of pure choices and
+    // keeps no icon column.
+    com.abdownloadmanager.shared.ui.theme.sk.SkMenuRow(
+        title = title.rememberString(),
+        icon = icon ?: if (LocalMenuHasIcons.current) com.abdownloadmanager.shared.ui.theme.sk.skIconForMenuTitle(title) else null,
+        opens = item is MenuItem.SubMenu,
+        modifier = modifier,
+        enabled = isEnabled,
+        iconColumn = LocalMenuHasIcons.current,
+        iconSize = menuIconSize,
+        onClick = onClick,
+        extraContent = { extraContent() },
+    )
 }
+
+/** Whether any row of the menu being drawn has an icon. */
+private val LocalMenuHasIcons = androidx.compose.runtime.compositionLocalOf { true }
 
 @Composable
 private fun RenderMenuItem(
@@ -185,12 +165,8 @@ private fun RenderMenuItem(
 
 @Composable
 fun RenderSeparator() {
-    Spacer(
-        Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(myColors.onSurface / 5)
-    )
+    // 白い熊: the clear 1 dp line between groups, its ends meeting the pill edges
+    com.abdownloadmanager.shared.ui.theme.sk.SkMenuDivider()
 }
 
 @Composable
@@ -207,15 +183,8 @@ private fun RenderSubMenuItem(
             onRequestOpenItem(menuItem)
         },
         isSelected = isSelected,
-        extraContent = {
-            MyIcon(
-                MyIcons.next,
-                null,
-                Modifier
-                    .size(16.dp)
-                    .autoMirror(),
-            )
-        })
+        // 白い熊: the row itself ends in ›
+        extraContent = {})
 //    if (openedItem == menuItem) {
 //        SiblingDropDown(
 //            onDismissRequest = {

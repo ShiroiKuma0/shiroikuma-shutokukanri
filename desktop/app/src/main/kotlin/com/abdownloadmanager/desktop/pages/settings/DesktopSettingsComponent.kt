@@ -65,16 +65,7 @@ class DesktopSettingsComponent(
         override operator fun get(key: SettingSection): List<ConfigurableGroup> {
             return when (key) {
                 Appearance -> listOf(
-                    ConfigurableGroup(
-                        mainConfigurable = CommonSettings.themeConfig(themeManager, scope),
-                        nestedVisible = themeManager.currentThemeInfo.mapStateFlow {
-                            it.id == ThemeManager.systemThemeInfo.id
-                        },
-                        nestedConfigurable = listOfNotNull(
-                            CommonSettings.defaultDarkThemeConfig(themeManager, scope),
-                            CommonSettings.defaultLightThemeConfig(themeManager, scope),
-                        )
-                    ),
+                    // 白い熊: no theme picker — the app is always black-yellow
                     ConfigurableGroup(
                         nestedConfigurable = listOf(
                             CommonSettings.languageConfig(languageManager, scope),

@@ -147,47 +147,17 @@ private fun ReactableItem(
         ?.isEnabled
         ?.collectAsState()
         ?.value ?: true
-    Row(
-        modifier
-            .ifThen(!isEnabled) { alpha(0.5f) }
-            .hoverable(interactionSource)
-            .background(
-                when {
-                    (isHovered && isEnabled) || isSelected -> {
-                        myColors.surface
-                    }
-
-                    else -> {
-                        Color.Transparent
-                    }
-                }
-            )
-            .clickable(enabled = isEnabled) {
-                onClick()
-            }
-            .then(itemPadding)
-            .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        icon.let { icon ->
-            if (icon != null) {
-                Spacer(Modifier.width(4.dp))
-                MyIcon(icon, null, iconModifier)
-                Spacer(Modifier.width(8.dp))
-            } else {
-                Spacer(iconModifier)
-            }
-        }
-        Text(
-            title.rememberString(),
-            Modifier.weight(1f),
-            fontSize = myTextSizes.base,
-            softWrap = false,
-            maxLines = 1,
-        )
-        Spacer(Modifier.width(16.dp))
-        extraContent()
-    }
+    // 白い熊: a full-width outlined pill with its icon inside, coloured by what the row does
+    com.abdownloadmanager.shared.ui.theme.sk.SkMenuRow(
+        title = title.rememberString(),
+        icon = icon ?: if (true) com.abdownloadmanager.shared.ui.theme.sk.skIconForMenuTitle(title) else null,
+        opens = item is MenuItem.SubMenu,
+        modifier = modifier.hoverable(interactionSource),
+        enabled = isEnabled,
+        iconSize = 16.dp,
+        onClick = onClick,
+        extraContent = { extraContent() },
+    )
 }
 
 @Composable
@@ -216,12 +186,7 @@ private fun RenderMenuItem(
     ) {
         when (menuItem) {
             MenuItem.Separator -> {
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(myColors.onSurface / 5)
-                )
+                com.abdownloadmanager.shared.ui.theme.sk.SkMenuDivider()
             }
 
             is MenuItem.SingleItem -> {
@@ -259,15 +224,8 @@ private fun RenderSubMenuItem(
             onRequestOpenItem(menuItem)
         },
         isSelected = isSelected,
-        extraContent = {
-            MyIcon(
-                MyIcons.next,
-                null,
-                Modifier
-                    .size(16.dp)
-                    .autoMirror(),
-            )
-        })
+        // 白い熊: the row itself ends in ›
+        extraContent = {})
     if (openedItem == menuItem) {
         SiblingDropDown(
             onDismissRequest = {

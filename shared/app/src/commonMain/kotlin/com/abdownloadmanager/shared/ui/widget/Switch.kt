@@ -25,22 +25,15 @@ fun Switch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
-    modifier: Modifier = Modifier.width(42.dp).height(24.dp),
+    modifier: Modifier = Modifier.width(52.dp).height(28.dp),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
+    // 白い熊: an outlined pill with a solid dot, never filled — drawn from the switch roles
     Box(
         modifier
-            .clip(CircleShape)
             .ifThen(!enabled) {
                 alpha(0.5f)
             }
-            .background(
-                if (checked) {
-                    myColors.primaryGradient
-                }else {
-                    Brush.linearGradient(listOf(Color.Gray,Color.Gray))
-                }
-            )
             .toggleable(
                 value = checked,
                 onValueChange = onCheckedChange,
@@ -48,24 +41,9 @@ fun Switch(
                 role = Role.Switch,
                 interactionSource = interactionSource,
                 indication = null
-            )
-            .padding(4.dp)
-            .fillMaxSize()
+            ),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .aspectRatio(1f, true)
-                .align(
-                    BiasAlignment(
-                        animateFloatAsState(
-                            if (checked) 1f else -1f
-                        ).value,
-                        0f,
-                    )
-                )
-                .clip(CircleShape)
-                .background(myColors.onPrimaryGradient / animateFloatAsState(if (checked) 1f else 0.5f).value)
-        )
+        com.abdownloadmanager.shared.ui.theme.sk.SkSwitchShape(checked = checked)
     }
 }
