@@ -4,6 +4,90 @@ This file carries **two histories**: the fork's own releases first, then upstrea
 [AB Download Manager](https://github.com/amir1376/ab-download-manager)'s changelog below, unchanged.
 Fork releases are named `<upstream version>+<build>`; each says which upstream release it is built on.
 
+## 白い熊 取得管理 1.11.4+004 — 2026-11-29
+
+Built on upstream **v1.11.4**. Builds `+001` to `+003` were not released: `+001` is the plain
+rebase, `+002` and `+003` intermediate passes of the work below.
+
+### The look — always black and yellow
+
+- **The theme picker is gone**; the app is always black-yellow. Upstream's other themes are no
+  longer offered, on Android, in onboarding and on desktop.
+- **Every colour is a settable role** — 72 of them, in a role table where the two primaries
+  (`#FFFF00`, `#000000`) are written once. Upstream's screens keep reading their theme, which is
+  now fed from the foundation roles; everything the fork draws reads a role of its own.
+- **Status colours changed**: success `#00A550`, error `#FF0000`, warning `#FF8000`, information
+  `#00B0FF` (the old warning stood too close to the accent yellow). A colour you had set yourself
+  is kept.
+- **Every button is an outlined pill, never filled.** The main action of a block has a 3 dp frame
+  and a bold label, every other a 1.25 dp frame; a button that deletes is red. The home screen's
+  add button is a ring.
+- **Switches** are outlined pills with a dot: right and yellow when on, left and dim when off.
+- **Menus**: every row is a full-width outlined pill with its icon inside, the icon coloured by
+  what the row does (downloads and starts green, adds and edits blue, files and places light blue,
+  copies and shares orange, pauses and stops rose, deletes red). Rows that open a submenu end
+  in ›, groups are separated by a clear line, and a row upstream gave no icon gets one.
+- **Settings**: every row has an icon coloured by what it is about; a row that opens a screen is a
+  pill ending in ›. The bottom navigation's and the About list's icons are coloured the same way.
+- Check boxes, radio buttons, text fields, sheets, flash notifications and tooltips each read
+  colour roles of their own.
+
+### 白い熊 取得管理 UI — rebuilt
+
+- The page is a **folding accordion with a chip index**: an *App settings* pill on top, then one
+  small chip per section. A tap on a chip unfolds its section and scrolls to it; a long-press
+  drags the chip, the chips reorder under the finger, and the sections follow on drop.
+- **15 sections, all folded by default**, each with an icon in one of seven colours by meaning,
+  the same on its chip. Order and fold state are remembered and travel in the export.
+- Rows that do something are pills hugging their label, with the explanation beneath; rows with
+  a control stay plain. Every row has an icon sized by its label, and rows sit 2 dp apart.
+- Each colour role is a swatch row in the section of its item, with ↺ to reset it.
+- New **Maintenance** section: *Reset section order* and *Reset all colours*.
+- The theme row is gone from the page (see above).
+
+### App language
+
+- **“App language” is the first section** of the UI page. Its picker shows 日本語 and English as
+  two pinned pills, then a scrolling box with *System default* and the other languages, each with
+  a bundled flag, its name in its own words, its country and its tag.
+- **Only well-translated languages are offered**: 日本語, English and 22 others at four fifths or
+  more of upstream's strings. Thai, Lithuanian, Georgian and Albanian are no longer offered; a
+  language chosen earlier stays in force. Upstream's own language setting shows the same list.
+- **The fork's own screens are in English as well as Japanese now.** Until this build they were
+  Japanese whatever the app's language. Japanese shows when the app is set to Japanese, English
+  otherwise.
+
+### Changed
+
+- Rebased onto upstream v1.11.4, taking 1.11.0 to 1.11.3 along the way. Upstream's new camera
+  permission meets the fork's overlay and vibrate permissions in the manifest and on the
+  permissions row; both are kept.
+- Fork counter reset for the new upstream line: `versionCode 52992404`, above every 1.10.4 build,
+  so it installs straight over any earlier fork build.
+- An export now carries every colour role and the UI page's arrangement. Exports made by earlier
+  builds still import; the theme they name is ignored.
+
+### Inherited from upstream 1.11.0 to 1.11.4
+
+- **QR codes**: share a download's link and credentials as a QR code — several downloads across
+  several codes — and scan one to add it (#1511, #1520). The scanner needs the camera permission,
+  which is optional; its screen was reworked in 1.11.3 (#1516), and codes render correctly on a
+  dark ground and are read faster since 1.11.4.
+- **Open with…** in the download menu and in the download-complete dialog, by a long press on
+  *Open* (#1465).
+- **Limit the download speed while other apps are in use** (#1466).
+- A setting for the **minimum download part size** (#1467).
+- An option to **disable the Add / Download button** while a link's information is still loading
+  (#1508).
+- A retried download no longer brings its progress window to the front (#1482).
+- **The integration server enforces its API key** on further routes (#1512).
+- Category icon names are saved correctly again. If a category shows the wrong icon, long-press
+  it and choose *Reset to Defaults*.
+- Refreshed translations.
+- Not shipped here, being desktop-side: the start and finish dates, the download location and the
+  selection summary in the download table, the Network settings section, the system-tray actions,
+  and the Linux, macOS and Windows fixes.
+
 ## 白い熊 取得管理 1.10.4+002 — 2026-10-03
 
 Built on upstream **v1.10.4**.
