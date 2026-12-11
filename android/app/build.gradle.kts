@@ -23,11 +23,11 @@ plugins {
     id(Plugins.aboutLibrariesAndroid)
 }
 // Fork versioning (see gradle.properties): versionName = "<VERSION_NAME>+<BUILD_NUMBER>",
-// the counter zero-padded to three digits by the root build script (1.10.1+008);
-// versionCode = upstream packed semver * 100 + BUILD_NUMBER (BUILD_NUMBER must stay <= 99).
+// the counter zero-padded to three digits by the root build script (1.11.4+005);
+// versionCode = FORK_VERSION_CODE, a plain number raised by one on every build.
 val forkVersionName = getAppVersionString()
 val forkBuildNumber = project.property("BUILD_NUMBER").toString().toInt()
-val forkVersionCode = getAppVersion().convertToVersionCode() * 100 + forkBuildNumber
+val forkVersionCode = project.property("FORK_VERSION_CODE").toString().toInt()
 
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("keystore.properties")
@@ -77,29 +77,37 @@ android {
 }
 
 tasks.register("buildApk") {
-    description = "Build the signed release APK, copy it to ~/tmp, and bump BUILD_NUMBER for next time."
+    description = "Build the signed release APK, copy it to ~/tmp, and raise BUILD_NUMBER and FORK_VERSION_CODE for next time."
+    val apkName = "shiroikuma-shutokukanri_${forkVersionName}_arm64-v8a.apk"
+    val targetFile = File(File(System.getProperty("user.home"), "tmp"), apkName)
     dependsOn("assembleRelease")
     doLast {
-        val apkName = "shiroikuma-shutokukanri_${forkVersionName}_arm64-v8a.apk"
+        // Never overwrite an older build.
+        if (targetFile.exists()) {
+            throw GradleException("$targetFile already exists — a build never reuses a number.")
+        }
         val outputDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
-        val targetDir = File(System.getProperty("user.home"), "tmp")
-        targetDir.mkdirs()
+        targetFile.parentFile.mkdirs()
         outputDir.listFiles { _, name -> name.endsWith(".apk") }?.firstOrNull()?.let { apk ->
-            val targetFile = File(targetDir, apkName)
-            apk.copyTo(targetFile, overwrite = true)
+            apk.copyTo(targetFile, overwrite = false)
             println("\u001b[1;36m>>> ${targetFile.absolutePath}\u001b[0m")
             println("\u001b[1;36m>>> versionCode $forkVersionCode\u001b[0m")
         } ?: throw GradleException("No APK found in $outputDir")
 
-        // Auto-increment BUILD_NUMBER for the next build.
+        // Raise the counter and the version code for the next build.
         val propsFile = rootProject.file("gradle.properties")
         propsFile.writeText(
-            propsFile.readText().replace(
-                "BUILD_NUMBER=$forkBuildNumber",
-                "BUILD_NUMBER=${forkBuildNumber + 1}"
-            )
+            propsFile.readText()
+                .replace(
+                    Regex("(?m)^BUILD_NUMBER=$forkBuildNumber$"),
+                    "BUILD_NUMBER=${forkBuildNumber + 1}"
+                )
+                .replace(
+                    Regex("(?m)^FORK_VERSION_CODE=$forkVersionCode$"),
+                    "FORK_VERSION_CODE=${forkVersionCode + 1}"
+                )
         )
-        println("\u001b[1;36m>>> BUILD_NUMBER bumped to ${forkBuildNumber + 1}\u001b[0m")
+        println("\u001b[1;36m>>> BUILD_NUMBER raised to ${forkBuildNumber + 1}, FORK_VERSION_CODE to ${forkVersionCode + 1}\u001b[0m")
     }
 }
 

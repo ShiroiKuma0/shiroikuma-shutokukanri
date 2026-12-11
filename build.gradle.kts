@@ -33,9 +33,9 @@ gitVersion {
 // Fork versioning: VERSION_NAME tracks the upstream release, BUILD_NUMBER is our
 // increment (see gradle.properties). The upstream git-tag-derived version is unused
 // because the custom branch always sits between tags.
-// The counter is written zero-padded to three digits (1.10.1+008) so APK names and
-// release tags sort in build order; gradle.properties stores the plain integer, and
-// the versionCode keeps it plain too.
+// The counter is written zero-padded to three digits (1.11.4+005) so APK names and
+// release tags sort in build order; gradle.properties stores the plain integer. The
+// versionCode is FORK_VERSION_CODE in gradle.properties, independent of the counter.
 version = "${project.property("VERSION_NAME")}+${
     "%03d".format(project.property("BUILD_NUMBER").toString().toInt())
 }".toVersion()
