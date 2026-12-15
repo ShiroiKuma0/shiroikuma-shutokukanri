@@ -19,11 +19,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 object AndroidSettings {
     fun shiroikumaUiPage(
         shiroikumaUiPageManager: ShiroikumaUiPageManager
-    ): NavigatableConfigurable {
-        return NavigatableConfigurable(
+    ): ClickableConfigurable {
+        return ClickableConfigurable(
             title = SkS.uiPageTitle.source(),
             description = SkS.uiPageRowDesc.source(),
-            onRequestNavigate = {
+            onClick = {
                 shiroikumaUiPageManager.openShiroikumaUiPage()
             },
         )
