@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FONT = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 OUT = os.path.join(os.path.dirname(__file__), "..", "android", "app", "src", "main", "res", "drawable-nodpi")
-COUNTRIES = ["JP", "US", "SA", "BD", "IR", "CZ", "DE", "ES", "FI", "FR", "HU", "ID", "IT", "KR", "PL", "BR", "RU", "TR", "UA", "VN", "CN", "TW"]
+COUNTRIES = ["JP", "US", "SA", "BD", "IR", "CZ", "DE", "ES", "FI", "FR", "HU", "ID", "IT", "KR", "PL", "BR", "RU", "TR", "UA", "VN", "CN", "TW", "TH"]
 SIZE = (136, 128)
 
 

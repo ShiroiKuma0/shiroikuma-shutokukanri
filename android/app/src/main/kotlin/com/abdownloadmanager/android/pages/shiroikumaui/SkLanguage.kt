@@ -31,7 +31,7 @@ object SkLanguage {
         "IT" to R.drawable.sk_flag_it, "KR" to R.drawable.sk_flag_kr, "PL" to R.drawable.sk_flag_pl,
         "BR" to R.drawable.sk_flag_br, "RU" to R.drawable.sk_flag_ru, "TR" to R.drawable.sk_flag_tr,
         "UA" to R.drawable.sk_flag_ua, "VN" to R.drawable.sk_flag_vn, "CN" to R.drawable.sk_flag_cn,
-        "TW" to R.drawable.sk_flag_tw,
+        "TW" to R.drawable.sk_flag_tw, "TH" to R.drawable.sk_flag_th,
     )
 
     val systemDefault = Entry(null, "", "", "", R.drawable.sk_flag_globe)

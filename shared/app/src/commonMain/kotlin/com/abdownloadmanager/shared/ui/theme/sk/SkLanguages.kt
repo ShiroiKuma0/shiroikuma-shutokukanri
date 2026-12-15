@@ -4,7 +4,7 @@ import ir.amirab.util.compose.localizationmanager.LanguageInfo
 
 /**
  * The languages the app offers: Japanese and English first, then only those in which upstream
- * is translated to four fifths or more (measured against en_US at 1.11.4), one row per language.
+ * is translated to four fifths or more (measured against en_US at 1.12.0), one row per language.
  * Written once here; the App language picker and upstream's own language setting both follow it.
  *
  * Not listed, with their share at 1.11.4: Thai 77 %, Lithuanian 73 %, Georgian 57 %,
@@ -13,7 +13,7 @@ import ir.amirab.util.compose.localizationmanager.LanguageInfo
 val SK_LISTED_LANGUAGES = listOf(
     "ja_JP", "en_US",
     "ar_SA", "bn_BD", "bqi_IR", "ckb_IR", "cs_CZ", "de_DE", "es_ES", "fa_IR", "fi_FI", "fr_FR",
-    "hu_HU", "id_ID", "it_IT", "ko_KR", "pl_PL", "pt_BR", "ru_RU", "tr_TR", "uk_UA", "vi_VN",
+    "hu_HU", "id_ID", "it_IT", "ko_KR", "pl_PL", "pt_BR", "ru_RU", "th_TH", "tr_TR", "uk_UA", "vi_VN",
     "zh_CN", "zh_TW",
 )
 
