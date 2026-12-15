@@ -6,11 +6,54 @@ built on. Upstream's own history is in `CHANGELOG.md`, unchanged.
 
 ## Unreleased
 
-Built on upstream **v1.11.4**.
+Built on upstream **v1.12.0** (the build `1.11.4+005` was still on v1.11.4).
 
 ### 白い熊 取得管理
 
+- Rebased onto upstream v1.12.0. Upstream renamed the settings row that opens a screen
+  (`NavigatableConfigurable` → `ClickableConfigurable`); the fork's pill-with-› look and the
+  *白い熊 取得管理 UI* row moved with it. The long-press on the home hamburger keeps working beside
+  upstream's new screen-reader roles.
+- **Thai is offered again** in the App language picker, with its flag: upstream's translation rose
+  from 77 % to 97 % of the strings.
+- Upstream's new strings have proper Japanese: 昇順 / 降順 for the sort order (read out by the
+  screen reader), and the deep-link rows.
 - **The version code is a plain number now**, `FORK_VERSION_CODE` in `gradle.properties`, raised
+  by one with every build and never reset. It no longer derives from upstream's packed version
+  × 100, so the build counter is no longer capped at 99. The first build under it is
+  `1.11.4+005`, `versionCode 52992405`, one above `1.11.4+004`.
+- The build counter starts again at `+000` on a new upstream version (it used to start at 1).
+- `buildApk` refuses to overwrite an APK of the same name in `~/tmp`.
+- The fork's changelog moved out of upstream's `CHANGELOG.md` into this file;
+  `CHANGELOG.md` is upstream's own again.
+
+### Upstream AB Download Manager 1.12.0
+
+- **Browser hand-over by deep link**: the official browser extension can pass downloads to the
+  Android app through `abdm://add` links (#1585). The fork claims the same links, so with
+  upstream's own app installed as well, Android asks which app should take them.
+- **Downloads survive a storage failure**: when storage is disconnected mid-download, the file is
+  no longer corrupted and the download's state is restored (#1575).
+- **Accessibility on Android**: screen-reader labels, roles and selection state for the bottom
+  navigation, the sort menu, filters, the download list and the selection controls (#1587).
+- **Checksum input** is cleaned up and checked more reliably (#1586).
+- Duplicate *Add Downloads* dialogs from browser integration are prevented.
+- Dependencies: Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.3.3, Gradle 9.9.4, compile
+  SDK 37.1; refreshed translations.
+- Not shipped here, being desktop-side: deep-link registration on Windows and Linux, closing the
+  focused window with Cmd+W on macOS (#1568), the *Open With* fix on Linux (#1572), the
+  native-messaging path override (#1522) and the Homebrew instructions.
+
+Upstream's own notes:
+
+> **Added** — Android version can now capture downloads from external browsers using the official
+> browser extension (#1585) · Added DeepLink support (#1585) · Added support for closing the
+> focused window with `Cmd + W` on macOS (#1568)
+> **Fixed** — Prevented download file corruption when storage is disconnected during a download
+> (#1575) · Fixed a crash when using `Open With` on Linux (#1572) · Prevented duplicate
+> `Add Downloads` dialogs from appearing when browser integration is used
+> **Improved** — Improved accessibility on Android (#1587) · Updated translations · Improved
+> checksum input handling (#1586) is a plain number now**, `FORK_VERSION_CODE` in `gradle.properties`, raised
   by one with every build and never reset. It no longer derives from upstream's packed version
   × 100, so the build counter is no longer capped at 99. The first build under it is
   `1.11.4+005`, `versionCode 52992405`, one above `1.11.4+004`.
