@@ -1,5 +1,8 @@
 package com.abdownloadmanager.android.pages.browser
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -113,6 +116,22 @@ fun BrowserPage(
     LaunchedEffect(tabs) {
         viewRegistry.onTabsUpdated(tabs)
     }
+    // 白い熊: a page that finished loading goes into the history; a later title updates it
+    val visitState = tab?.tabState
+    val visitFinished = visitState?.loadingState is LoadingState.Finished
+    val visitTitle = visitState?.pageTitle
+    LaunchedEffect(tab?.tabId, visitState?.lastLoadedUrl, visitFinished) {
+        if (visitFinished) browserComponent.recordVisit(visitState?.lastLoadedUrl, visitState?.pageTitle)
+    }
+    LaunchedEffect(visitTitle) {
+        browserComponent.visitTitleChanged(visitState?.lastLoadedUrl, visitTitle)
+    }
+    val historyEntries by browserComponent.history.entries.collectAsState()
+    val allStreams by browserComponent.streamDetector.streams.collectAsState()
+    val pageUrl = tab?.tabState?.lastLoadedUrl
+    val pageStreams = remember(allStreams, pageUrl) {
+        browserComponent.streamDetector.forPage(allStreams, pageUrl)
+    }
     PageUi(
         header = {
             PageHeader(
@@ -175,13 +194,28 @@ fun BrowserPage(
         }
     ) {
         if (tabWebViewHolder != null) {
-            ABDMWebView(
-                modifier = Modifier
+            // 白い熊: the floating ↓ ring over the page while it has a stream
+            Box(
+                Modifier
                     .fillMaxSize()
-                    .background(myColors.background)
-                    .padding(it.paddingValues),
-                webViewHolder = tabWebViewHolder,
-            )
+                    .padding(it.paddingValues)
+            ) {
+                ABDMWebView(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(myColors.background),
+                    webViewHolder = tabWebViewHolder,
+                )
+                if (pageStreams.isNotEmpty()) {
+                    com.abdownloadmanager.android.skstream.SkStreamRing(
+                        count = pageStreams.size,
+                        onClick = { browserComponent.setStreamPickerOpen(true) },
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 8.dp),
+                    )
+                }
+            }
         } else {
             EmptyPage(
                 Modifier
@@ -197,7 +231,10 @@ fun BrowserPage(
                 },
                 onRequestOpenBookmarks = {
                     browserComponent.setShowBookmarkList(true)
-                }
+                },
+                history = historyEntries,
+                onRequestOpenHistory = { browserComponent.setShowHistory(true) },
+                onOpenFromHistory = { browserComponent.openFromHistory(it.url) },
             )
         }
     }
@@ -251,6 +288,20 @@ fun BrowserPage(
         browserComponent.mainMenu.collectAsState().value,
         browserComponent::closeMainMenu,
     )
+    com.abdownloadmanager.android.skbrowser.SkHistoryScreen(
+        visible = browserComponent.showHistory.collectAsState().value,
+        entries = historyEntries,
+        onDismiss = { browserComponent.setShowHistory(false) },
+        onOpen = { browserComponent.openFromHistory(it.url) },
+        onRemove = browserComponent::removeFromHistory,
+        onClear = browserComponent.history::clear,
+    )
+    com.abdownloadmanager.android.skstream.SkStreamPickerSheet(
+        streams = pageStreams,
+        isOpened = browserComponent.streamPickerOpen.collectAsState().value && pageStreams.isNotEmpty(),
+        onDismiss = { browserComponent.setStreamPickerOpen(false) },
+        onDownload = browserComponent::downloadStream,
+    )
 }
 
 @Composable
@@ -258,10 +309,16 @@ fun EmptyPage(
     modifier: Modifier,
     onRequestOpenUrlFromClipboard: () -> Unit,
     onRequestOpenBookmarks: () -> Unit,
+    history: List<com.abdownloadmanager.android.skbrowser.SkHistoryEntry> = emptyList(),
+    onRequestOpenHistory: () -> Unit = {},
+    onOpenFromHistory: (com.abdownloadmanager.android.skbrowser.SkHistoryEntry) -> Unit = {},
 ) {
-    Box(modifier) {
+    // 白い熊: the pills at the top, the recent pages beneath; centred while there is no history
+    Box(modifier.verticalScroll(rememberScrollState())) {
         Column(
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = if (history.isEmpty()) 160.dp else 24.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -282,17 +339,38 @@ fun EmptyPage(
                 }
             )
             Spacer(Modifier.height(mySpacings.largeSpace))
-            ActionButton(
-                text = myStringResource(Res.string.browser_bookmarks),
-                onClick = onRequestOpenBookmarks,
-                start = {
-                    MyIcon(
-                        MyIcons.hearth,
-                        null,
-                        Modifier.size(mySpacings.iconSize)
-                    )
-                    Spacer(Modifier.width(mySpacings.mediumSpace))
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(mySpacings.largeSpace)) {
+                ActionButton(
+                    text = myStringResource(Res.string.browser_bookmarks),
+                    onClick = onRequestOpenBookmarks,
+                    start = {
+                        MyIcon(
+                            MyIcons.hearth,
+                            null,
+                            Modifier.size(mySpacings.iconSize)
+                        )
+                        Spacer(Modifier.width(mySpacings.mediumSpace))
+                    }
+                )
+                ActionButton(
+                    text = com.abdownloadmanager.android.util.SkS.history.text(),
+                    onClick = onRequestOpenHistory,
+                    start = {
+                        MyIcon(
+                            MyIcons.clock,
+                            null,
+                            Modifier.size(mySpacings.iconSize)
+                        )
+                        Spacer(Modifier.width(mySpacings.mediumSpace))
+                    }
+                )
+            }
+            Spacer(Modifier.height(mySpacings.largeSpace * 2))
+            com.abdownloadmanager.android.skbrowser.SkRecentHistory(
+                entries = history,
+                onOpen = onOpenFromHistory,
+                onShowAll = onRequestOpenHistory,
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
     }

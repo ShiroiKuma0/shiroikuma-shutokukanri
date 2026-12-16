@@ -1,5 +1,6 @@
 package com.abdownloadmanager.android.pages.browser
 
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Stable
@@ -40,6 +41,114 @@ class BrowserComponent(
 ) : BaseComponent(
     componentContext,
 ), ContainsEffects<BrowserComponent.Effects> by supportEffects() {
+    // 白い熊: streams (HLS, DASH, Vimeo, plain video files) found on the page
+    val streamDetector = com.abdownloadmanager.android.skstream.SkStreamDetector(
+        scope,
+        org.koin.java.KoinJavaComponent.get(ir.amirab.downloader.connection.HttpDownloaderClient::class.java),
+    )
+    // 白い熊: the browser's history
+    val history = com.abdownloadmanager.android.skbrowser.SkBrowserHistory.get(context)
+    private val uiSettings = org.koin.java.KoinJavaComponent.get<com.abdownloadmanager.android.storage.ShiroikumaUiSettings>(
+        com.abdownloadmanager.android.storage.ShiroikumaUiSettings::class.java
+    )
+    private val _showHistory = MutableStateFlow(false)
+    val showHistory = _showHistory.asStateFlow()
+    fun setShowHistory(show: Boolean) {
+        _showHistory.value = show
+    }
+
+    /** A page finished loading in the active tab: recorded, unless recording is switched off. */
+    fun recordVisit(url: String?, title: String?) {
+        if (!uiSettings.browserHistoryOn.value) return
+        history.record(url, title, uiSettings.browserHistoryLimit.value)
+    }
+
+    fun visitTitleChanged(url: String?, title: String?) {
+        if (uiSettings.browserHistoryOn.value) history.updateTitle(url, title)
+    }
+
+    fun openFromHistory(url: String) {
+        _showHistory.value = false
+        newTab(url)
+    }
+
+    fun removeFromHistory(entry: com.abdownloadmanager.android.skbrowser.SkHistoryEntry) {
+        history.remove(entry)
+        com.abdownloadmanager.android.util.SkToast.show(
+            context,
+            com.abdownloadmanager.android.util.SkS.historyRemoved.format(entry.title.ifEmpty { entry.url }),
+            long = false,
+        )
+    }
+
+    init {
+        // a lowered limit takes effect at once
+        scope.launch { uiSettings.browserHistoryLimit.collect { history.trim(it) } }
+    }
+
+    private val _streamPickerOpen = MutableStateFlow(false)
+    val streamPickerOpen = _streamPickerOpen.asStateFlow()
+    fun setStreamPickerOpen(open: Boolean) {
+        _streamPickerOpen.value = open
+    }
+
+    /**
+     * Adds the chosen tracks as one stream download and starts it at once — the picker is the
+     * confirmation, so upstream's add-download screen is not shown a second time.
+     */
+    fun downloadStream(
+        found: com.abdownloadmanager.android.skstream.SkDetectedStream,
+        tracks: List<ir.amirab.downloader.skstream.SkStreamTrack>,
+        fileName: String,
+    ) {
+        val name = com.abdownloadmanager.shared.util.FilenameFixer.fix(fileName.trim().ifBlank { "video" })
+            .let { if (it.endsWith(".mkv", true)) it else "$it.mkv" }
+        val selection = ir.amirab.downloader.skstream.SkStreamSelection(
+            title = name.removeSuffix(".mkv"),
+            tracks = tracks,
+            durationSeconds = found.offer.durationSeconds,
+        )
+        val koin = org.koin.java.KoinJavaComponent.getKoin()
+        val folder = koin.get<com.abdownloadmanager.shared.repository.BaseAppRepository>().saveLocation.value
+        val item = ir.amirab.downloader.skstream.SkStreamDownloadItem(
+            id = -1,
+            folder = folder,
+            name = name,
+            link = ir.amirab.downloader.skstream.SkStreamLink.encode(found.offer.sourceUrl, selection),
+            dateAdded = System.currentTimeMillis(),
+            downloadPage = found.page,
+            headers = found.headers,
+            userAgent = found.userAgent,
+            duration = found.offer.durationSeconds,
+        )
+        _streamPickerOpen.value = false
+        val appManager = koin.get<com.abdownloadmanager.android.util.ABDMAppManager>()
+        scope.launch {
+            val result = runCatching {
+                appManager.startNewDownload(
+                    ir.amirab.downloader.NewDownloadItemProps(
+                        downloadItem = item,
+                        extraConfig = null,
+                        onDuplicateStrategy = ir.amirab.downloader.utils.OnDuplicateStrategy.default(),
+                        context = ir.amirab.downloader.downloaditem.EmptyContext,
+                    ),
+                    null,
+                ).await()
+            }
+            val message = result.fold(
+                onSuccess = { com.abdownloadmanager.android.util.SkS.streamStarted.format(name) },
+                onFailure = {
+                    com.abdownloadmanager.android.util.SkS.streamFailed.format(
+                        it.message ?: it::class.simpleName ?: "?"
+                    )
+                },
+            )
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                com.abdownloadmanager.android.util.SkToast.show(context, message)
+            }
+        }
+    }
+
     val downloadInterceptor = DownloadInterceptor(
         scope, {
             val intent = when (it.size) {
@@ -61,7 +170,8 @@ class BrowserComponent(
             intent?.let { intent ->
                 sendEffect(Effects.StartActivity(intent))
             }
-        }
+        },
+        onRequest = { streamDetector.onRequest(it.url, it.headers, it.page) },
     )
     private val currentSearchEngine = MutableStateFlow(
         SearchEngines.DuckDuckGo
@@ -82,6 +192,7 @@ class BrowserComponent(
                 +createNewTabAction()
                 separator()
                 +createShowBookmarksAction()
+                +createShowHistoryAction()
                 if (url != null) {
                     if (isBookmarked(url)) {
                         +createRemoveFromBookmarkAction(url)
@@ -370,6 +481,15 @@ class BrowserComponent(
             icon = MyIcons.hearth,
         ) {
             setShowBookmarkList(true)
+        }
+    }
+
+    fun createShowHistoryAction(): AnAction {
+        return simpleAction(
+            title = com.abdownloadmanager.android.util.SkS.history.source(),
+            icon = MyIcons.clock,
+        ) {
+            setShowHistory(true)
         }
     }
 

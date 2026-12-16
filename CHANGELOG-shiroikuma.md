@@ -10,6 +10,63 @@ Built on upstream **v1.12.0** (the build `1.11.4+005` was still on v1.11.4).
 
 ### 白い熊 取得管理
 
+- **Stream downloads have their sound again** (from `1.12.0+010`). Vimeo's AAC starts about 43 ms
+  before zero (an edit list skips the encoder's priming); the joining step took those times for
+  broken and dropped the whole audio track, so every stream MKV so far was silent. A start up to a
+  minute below zero is now accepted and every track, subtitles included, is shifted by it.
+- **A stream download whose audio comes out empty fails instead of saving a silent MKV** (from
+  `1.12.0+009`). The temporary trace that found the cause (`files/diag/stream/` in
+  `+009`–`+010`) is removed again in `+011`, which also deletes what it left on the phone.
+- **Every brief message is black-yellow** (from `1.12.0+008`): the stream download's
+  “Downloading: …”, the history's “Removed …”, and upstream's own notices when no overlay can be
+  shown are drawn in the *Messages and hints* colours of the UI page (ground, frame, text) with
+  the app's font, instead of the plain grey system bubble. Android allows an app's own look only
+  while the app is in front; a message arriving in the background still shows plain.
+- **Browser history** (from `1.12.0+007`). Every page that finishes loading in the in-app
+  browser is kept with its address, title and time (never what was typed into it); a revisit
+  moves it to the top. The empty browser screen shows the recent pages under date headings, with
+  a new **履歴 / History** pill beside the bookmarks (also in the browser's ☰ menu); the full
+  history screen has a search field with *found / all*, a tap opens a page in a new tab, holding
+  one deletes it, and *Clear history* asks first. A new **Browser** section of the UI page switches
+  recording off, sets how many visits are kept (default 1000) and holds the colours. The history
+  is an export category of its own, off by default.
+- **The download list is redesigned** (from `1.12.0+003`). Each download shows a stripe in its
+  state's colour (green finished, yellow downloading, dim yellow waiting or paused, red failed),
+  a framed tile with the file type's icon and extension in the type's colour, the name, the state
+  in words with size, speed and time left, the date, a thick progress bar while unfinished, and
+  › to its details. Sorted by date added, the list is grouped under **date headings** (today,
+  yesterday, this week, last week, then by month) that carry the count and the total size; thin
+  lines separate the downloads of a group.
+- **Filters above the list**, in the look all 白い熊 apps share: a search field that is always
+  there, with *found / all* and a ✕ that switches every filter off; a **share bar** of the four
+  states (tap one to show only those; hold it to see the count); a row with what is on, or —
+  when nothing is — the **pinned chips**; and a **fold-under** with one line per group (state,
+  category, queue, sort by), which scrolls away with the list and remembers whether it was open
+  and its size (*All* / *Less*). A chip held and dragged is rearranged in its group, pinned when
+  carried up into the row, and unpinned when carried back down; held and let go, it explains
+  itself. A queue chosen shows its start/stop button in the row; *Edit…* opens the category and
+  queue management. The bottom bar keeps only ☰ and ＋.
+- From `1.12.0+005`: a category chip is drawn and coloured as the rows draw the file type it
+  holds (archives heavy blue, apps red, videos orange, …), and upstream's default categories are
+  shown in the app's language. Upstream's category **Programs is renamed Apps**. A new group
+  **File type** has the chips **EPUB** and **PDF**, pinned in the row by default.
+- Every new colour is a role on the UI page, in the new sections **Download list** and
+  **Filters**; from `1.12.0+004` the filters' measures are set there too (*Measures*: the chip
+  frames off and on, the glow's width and strength, the share bar's heights and the dimming of
+  the other segments, the badge, the fold-under's frame), each with ↺; *Reset filter order* in Maintenance puts the groups, chips and pins back. The
+  arrangement travels in the settings export.
+- **Streamed videos download from the browser, on any site** (from `1.12.0+001`). While a page
+  plays a stream — HLS, DASH, Vimeo’s player (also behind a video password) or a plain video
+  file — a floating **↓ ring** shows at the right edge of the in-app browser. Tapping it opens a
+  sheet to choose the **quality**, **any number of audio languages** and **any number of
+  subtitles**, and the file name; everything chosen is saved together in **one MKV file**, each
+  audio and subtitle track named with its language. **Download** in the sheet adds and starts the
+  download at once, into the default download directory (no second add screen). Nothing is re-encoded: the pieces are
+  downloaded with the usual connections, pause and resume, and joined at the end.
+  Videos protected by DRM or encryption are shown as protected and are not downloaded.
+  From `1.12.0+006` the MKV's length is right: a sample without a known time, or with a time
+  absurdly far ahead (a broken last piece), is no longer written — `1.12.0+002`–`+005` could end
+  a file with one stray audio frame at an impossible time, which made the length nonsense.
 - Rebased onto upstream v1.12.0. Upstream renamed the settings row that opens a screen
   (`NavigatableConfigurable` → `ClickableConfigurable`); the fork's pill-with-› look and the
   *白い熊 取得管理 UI* row moved with it. The long-press on the home hamburger keeps working beside

@@ -97,6 +97,7 @@ fun HomePage(component: HomeComponent) {
         mutableStateOf(null as ConfirmPromptState?)
     }
     val lazyListState = rememberLazyListState()
+    val skListIndex = remember { com.abdownloadmanager.android.pages.home.sk.SkListIndex() }
     val downloadList by component.sortedDownloadList.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -140,9 +141,7 @@ fun HomePage(component: HomeComponent) {
 
                     is BaseHomeComponent.Effects.Common.ScrollToDownloadItem -> {
                         val id = effect.downloadId
-                        val positionOrNull = downloadList
-                            .indexOfFirst { it.id == id }
-                            .takeIf { it != -1 }
+                        val positionOrNull = skListIndex.of(id)
 
                         positionOrNull?.let { index ->
                             if (effect.skipIfVisible) {
@@ -226,24 +225,16 @@ fun HomePage(component: HomeComponent) {
                         .background(myColors.background),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    DownloadList(
+                    // 白い熊: the filter head and the redesigned list
+                    com.abdownloadmanager.android.pages.home.sk.SkHomeBody(
+                        component = component,
                         downloadList = downloadList,
                         selectionList = selectionList,
-                        onItemSelectionChange = { id, checked ->
-                            component.onItemSelectionChange(id, checked)
-                        },
-                        onItemClicked = {
-                            component.onItemClicked(it)
-                        },
-                        fileIconProvider = component.fileIconProvider,
-                        onNewSelection = {
-                            component.newSelection(ids = it)
-                        },
                         lazyListState = lazyListState,
-                        modifier = Modifier
-                            .weight(1f),
-                        contentPadding = params.paddingValues,
-                        downloadErrorReasons = component.failedDownloads.collectAsState().value,
+                        topPadding = params.paddingValues.calculateTopPadding(),
+                        bottomPadding = params.paddingValues.calculateBottomPadding(),
+                        listIndex = skListIndex,
+                        modifier = Modifier.weight(1f),
                     )
                 }
                 AnimatedVisibility(
@@ -435,7 +426,8 @@ private fun RenderDownloadOptions(
                 }
             }
         },
-        onRequestSelectAll = component::selectAll,
+        // 白い熊: all of what is shown (the file-type chip narrows below upstream's list)
+        onRequestSelectAll = { component.newSelection(downloadList.map { it.id }) },
         onRequestSelectInside = component::onRequestSelectInside,
         onRequestInvertSelection = component::onRequestInvertSelection,
         selectionCount = selection.size,

@@ -67,67 +67,50 @@ fun BottomNavigation(
     modifier: Modifier,
     component: HomeComponent,
 ) {
-    val isShowingSearch by component.isShowingSearch.collectAsState()
-    val shouldShowMainButton = !isShowingSearch
+    // 白い熊: search and filters live in the head above the list now; the bar keeps ☰ and ＋
     val isShowingAddMenu by component.isAddMenuShowing.collectAsState()
+    val isMainMenuShowing by component.isMainMenuShowing.collectAsState()
     Row(
         modifier
+            .fillMaxWidth()
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val shape = myShapes.defaultRounded
-        Box(
-            Modifier
-                .weight(1f)
-                .height(IntrinsicSize.Max)
-                .shadow(4.dp, shape)
-                .clip(shape)
-                .border(1.dp, myColors.onSurface / 0.1f, shape)
-                .background(myColors.surface)
-        ) {
-            AnimatedContent(
-                isShowingSearch,
+        Column {
+            RenderMainMenu(component)
+            Box(
+                Modifier
+                    .clip(shape)
+                    .border(1.25.dp, myColors.onSurface / 0.5f, shape)
+                    .background(myColors.surface)
             ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Max),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (it) {
-                        SearchBox(
-                            text = component.filterState.textToSearch,
-                            onValueChange = {
-                                component.filterState.textToSearch = it
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            onDismissRequest = {
-                                component.setIsShowingSearch(false)
-                            }
-                        )
-                    } else {
-                        DefaultItems(component)
-                    }
-                }
+                BottonNavigationItem(
+                    icon = MyIcons.menu,
+                    contentDescription = Res.string.menu.asStringSource(),
+                    onClick = {
+                        component.setIsMainMenuShowing(!isMainMenuShowing)
+                    },
+                    // long-press on the hamburger jumps straight to the 白い熊 取得管理 UI page
+                    onLongClick = {
+                        component.openShiroikumaUiPage()
+                    },
+                    modifier = Modifier,
+                    isSelected = isMainMenuShowing,
+                )
             }
         }
-        AnimatedVisibility(
-            shouldShowMainButton
-        ) {
-            Row {
-                Spacer(Modifier.width(8.dp))
-                Column {
-                    RenderAddMenu(component)
-                    MainBottonNavigationItem(
-                        icon = MyIcons.add,
-                        contentDescription = Res.string.add.asStringSource(),
-                        onClick = {
-                            component.setIsAddMenuShowing(!isShowingAddMenu)
-                        },
-                        modifier = Modifier,
-                    )
-                }
-            }
+        Spacer(Modifier.weight(1f))
+        Column {
+            RenderAddMenu(component)
+            MainBottonNavigationItem(
+                icon = MyIcons.add,
+                contentDescription = Res.string.add.asStringSource(),
+                onClick = {
+                    component.setIsAddMenuShowing(!isShowingAddMenu)
+                },
+                modifier = Modifier,
+            )
         }
     }
 }

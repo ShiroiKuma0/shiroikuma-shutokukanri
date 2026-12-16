@@ -52,6 +52,19 @@ class ShiroikumaUiComponent(
 
     // ---- the page: sections ----
 
+    /** The filters above the download list: groups, chips and pins back to their defaults. */
+    fun resetFilterOrder() {
+        uiSettings.resetFilterOrder()
+    }
+
+    val measures = uiSettings.measures
+    val browserHistoryOn = uiSettings.browserHistoryOn
+    val browserHistoryLimit = uiSettings.browserHistoryLimit
+
+    fun setMeasure(m: com.abdownloadmanager.android.storage.SkMeasure, steps: Int?) {
+        measures.value = if (steps == null) measures.value - m.key else measures.value + (m.key to steps)
+    }
+
     val sectionOrder = uiSettings.sectionOrder
     val sectionsOpen = uiSettings.sectionsOpen
 

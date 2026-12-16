@@ -27,6 +27,8 @@ interface RequestInterceptor {
 class DownloadInterceptor(
     private val scope: CoroutineScope,
     private val onNewDownload: (newDownloads: List<AddDownloadCredentialsInUiProps>) -> Unit,
+    // 白い熊: every request is also shown to the stream detector
+    private val onRequest: (ABDMWebRequest) -> Unit = {},
 ) : RequestInterceptor {
     private val requests = mutableMapOf<String, ABDMWebRequest>()
 
@@ -66,6 +68,7 @@ class DownloadInterceptor(
         request: ABDMWebRequest,
     ) {
         addToHeaders(request)
+        onRequest(request)
     }
 
     private fun addToHeaders(request: ABDMWebRequest) {

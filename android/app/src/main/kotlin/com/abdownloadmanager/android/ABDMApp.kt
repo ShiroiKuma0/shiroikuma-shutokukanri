@@ -30,6 +30,8 @@ class ABDMApp : Application(), KoinComponent {
             minSeverity = Severity.Verbose,
         )
         Di.boot(this)
+        // the temporary stream diagnostics of 1.12.0+009/+010 are gone: remove what they left
+        Thread { runCatching { getExternalFilesDir(null)?.resolve("diag/stream")?.deleteRecursively() } }.start()
         Schema.initializeForABDM()
         ApplicationBackgroundTracker.boot(this)
         appRepository.boot()

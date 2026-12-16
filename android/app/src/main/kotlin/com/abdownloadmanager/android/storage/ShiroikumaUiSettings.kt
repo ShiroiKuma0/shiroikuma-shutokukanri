@@ -44,6 +44,20 @@ data class ShiroikumaUiModel(
     // the UI page: the order of its sections (keys; empty = the default order) and the open ones
     val sectionOrder: List<String> = emptyList(),
     val sectionsOpen: List<String> = emptyList(),
+    // the filters above the download list: fold-under open, all chips in view, what is pinned
+    // to the row, and the order of the groups and of the chips in each (keys; empty = default)
+    val homeFoldOpen: Boolean = false,
+    val homeFoldAll: Boolean = false,
+    val homePins: List<String>? = null,
+    val homeGroupOrder: List<String> = emptyList(),
+    val homeChipOrder: List<String> = emptyList(),
+    // the EPUB and PDF chips were added to pins stored before they existed
+    val homeTypePinsAdded: Boolean = false,
+    // the in-app browser's history: recorded at all, and how many visits are kept
+    val browserHistoryOn: Boolean = true,
+    val browserHistoryLimit: Int = 1000,
+    // measures set on the UI page (SkMeasure keys → steps); absent = the default
+    val measures: Map<String, Int> = emptyMap(),
 ) {
     companion object {
         fun default() = ShiroikumaUiModel()
@@ -119,6 +133,23 @@ class ShiroikumaUiSettings(
 
     val sectionOrder = from(lensOf({ it.sectionOrder }, { s, v -> s.copy(sectionOrder = v) }))
     val sectionsOpen = from(lensOf({ it.sectionsOpen }, { s, v -> s.copy(sectionsOpen = v) }))
+
+    val homeFoldOpen = from(lensOf({ it.homeFoldOpen }, { s, v -> s.copy(homeFoldOpen = v) }))
+    val homeFoldAll = from(lensOf({ it.homeFoldAll }, { s, v -> s.copy(homeFoldAll = v) }))
+    // null = never touched: the default pins apply
+    val homePins = from(lensOf({ it.homePins }, { s, v -> s.copy(homePins = v) }))
+    val homeGroupOrder = from(lensOf({ it.homeGroupOrder }, { s, v -> s.copy(homeGroupOrder = v) }))
+    val homeChipOrder = from(lensOf({ it.homeChipOrder }, { s, v -> s.copy(homeChipOrder = v) }))
+    val homeTypePinsAdded = from(lensOf({ it.homeTypePinsAdded }, { s, v -> s.copy(homeTypePinsAdded = v) }))
+
+    val measures = from(lensOf({ it.measures }, { s, v -> s.copy(measures = v) }))
+    val browserHistoryOn = from(lensOf({ it.browserHistoryOn }, { s, v -> s.copy(browserHistoryOn = v) }))
+    val browserHistoryLimit = from(lensOf({ it.browserHistoryLimit }, { s, v -> s.copy(browserHistoryLimit = v) }))
+
+    /** Back to the default order of groups and chips, and the default pins. */
+    fun resetFilterOrder() {
+        data.value = data.value.copy(homePins = null, homeGroupOrder = emptyList(), homeChipOrder = emptyList())
+    }
 
     private val roleFlows = HashMap<SkRole, kotlinx.coroutines.flow.MutableStateFlow<Color?>>()
 

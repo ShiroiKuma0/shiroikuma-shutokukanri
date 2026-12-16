@@ -16,7 +16,6 @@ object SkS {
     )
 
     // ---- common ----
-    val cancel = SkText("Cancel", "キャンセル")
     val ok = SkText("OK", "OK")
     val on = SkText("On", "入")
     val off = SkText("Off", "切")
@@ -181,5 +180,153 @@ object SkS {
     val vibrateOnFinishDesc = SkText(
         "Two short buzzes when a download finishes.",
         "ダウンロードが終わったときに、短く二回振動する。",
+    )
+
+    // ---- the download list and its filters ----
+    val stateDone = SkText("Finished", "完了")
+    val stateActive = SkText("Downloading", "ダウンロード中")
+    val stateWaiting = SkText("Waiting", "待機中")
+    val statePaused = SkText("Paused", "一時停止")
+    val stateFinishing = SkText("Finishing", "仕上げ中")
+    val stateError = SkText("Failed", "エラー")
+    val stateAll = SkText("All", "すべて")
+    val groupState = SkText("State", "状態")
+    val groupCategory = SkText("Category", "カテゴリ")
+    val groupQueue = SkText("Queue", "キュー")
+    val groupSort = SkText("Sort by", "並べ替え")
+    val groupType = SkText("File type", "形式")
+    val explainType = SkText(
+        "Shows only the %s files. A tap on the chosen one shows every type again.",
+        "%s ファイルだけを表示します。選択中のものをもう一度タップすると、すべての形式の表示に戻ります。",
+    )
+    // upstream's default categories, by their stored names
+    val catCompressed = SkText("Compressed", "圧縮ファイル")
+    val catApps = SkText("Apps", "アプリ")
+    val catVideos = SkText("Videos", "動画")
+    val catMusic = SkText("Music", "音楽")
+    val catPictures = SkText("Pictures", "画像")
+    val catDocuments = SkText("Documents", "文書")
+    val sortDate = SkText("Date added", "追加日")
+    val sortName = SkText("Name", "名前")
+    val sortSize = SkText("Size", "サイズ")
+    val sortStatus = SkText("State", "状態")
+    val searchDownloads = SkText("Search downloads", "ダウンロードを検索")
+    val clearSearch = SkText("Empty the search", "検索語を消す")
+    val clearAllFilters = SkText("Switch every filter off", "すべての絞り込みを解除")
+    val foldOpen = SkText("Show all filters", "すべての絞り込みを表示")
+    val foldClose = SkText("Fold the filters away", "絞り込みを折りたたむ")
+    val foldAll = SkText("All", "すべて")
+    val foldLess = SkText("Less", "少なく")
+    val foldHelp = SkText(
+        "Hold a chip and drag it: rearrange, or pin it up in the row.",
+        "チップを長押ししてドラッグ：並べ替え、または上の行に固定。",
+    )
+    val foldClear = SkText("Clear", "クリア")
+    val manageCategories = SkText("Edit…", "編集…")
+    val headingToday = SkText("Today", "今日")
+    val headingYesterday = SkText("Yesterday", "昨日")
+    val headingThisWeek = SkText("This week", "今週")
+    val headingLastWeek = SkText("Last week", "先週")
+    val headingMonthPattern = SkText("MMMM yyyy", "yyyy年M月")
+    val headingCount = SkText("%d items · %s", "%d件 · %s")
+    val headingCountOne = SkText("1 item · %s", "1件 · %s")
+    val explainState = SkText(
+        "Shows only the downloads that are “%s”. A tap on the chosen one shows all of them again.",
+        "「%s」のダウンロードだけを表示します。選択中のものをもう一度タップすると、すべての表示に戻ります。",
+    )
+    val explainAll = SkText(
+        "Shows the downloads in every state.",
+        "すべての状態のダウンロードを表示します。",
+    )
+    val explainCategory = SkText(
+        "Shows only the downloads of the category “%s”. A tap on the chosen one shows every category again.",
+        "カテゴリ「%s」のダウンロードだけを表示します。選択中のものをもう一度タップすると、すべてのカテゴリの表示に戻ります。",
+    )
+    val explainQueue = SkText(
+        "Shows the queue “%s” in its own order, where it can be started and stopped.",
+        "キュー「%s」をその順番で表示します。ここで開始・停止もできます。",
+    )
+    val explainSort = SkText(
+        "Sorts the list by %s. A second tap turns the order around. Sorted by date, the list is grouped under date headings.",
+        "一覧を%sで並べ替えます。もう一度タップすると順序が逆になります。追加日順のときは、日付の見出しでまとめて表示します。",
+    )
+    val explainGroup = SkText(
+        "The line of the group “%s”. Drag its heading to move the whole line.",
+        "グループ「%s」の行です。見出しをドラッグすると、行ごと移動できます。",
+    )
+    val explainDrag = SkText(
+        "Hold a chip and drag it to rearrange it in its group. Dragged up into the row, it is pinned there; dragged back down, it is unpinned.",
+        "チップを長押ししてドラッグすると、グループの中で並べ替えられます。上の行へ運ぶと固定され、下へ戻すと固定が外れます。",
+    )
+    val explainSegment = SkText(
+        "%s: %d. A tap shows only these; a tap on the chosen one shows all again.",
+        "%s：%d件。タップするとこれだけを表示し、選択中のものをもう一度タップするとすべての表示に戻ります。",
+    )
+    val explainColours = SkText("Colours on the UI page", "UI ページで色を変える")
+    val close = SkText("Close", "閉じる")
+
+    val measures = SkText("Measures", "寸法")
+
+    // ---- the browser's history ----
+    val history = SkText("History", "履歴")
+    val recentPages = SkText("Recent pages", "最近のページ")
+    val allHistory = SkText("All history ›", "すべての履歴 ›")
+    val searchHistory = SkText("Search the history", "履歴を検索")
+    val historyHint = SkText("Tap: open in a new tab · Hold: delete", "タップで新しいタブに開く · 長押しで削除")
+    val historyEmpty = SkText("No pages visited yet.", "まだ閲覧したページはありません。")
+    val clearHistory = SkText("Clear history", "履歴を消去")
+    val clearHistoryAsk = SkText(
+        "Delete every page in the browser's history? This cannot be undone.",
+        "ブラウザーの履歴をすべて削除しますか？元に戻せません。",
+    )
+    val back = SkText("Back", "戻る")
+    val cancel = SkText("Cancel", "キャンセル")
+    val historyRemoved = SkText("Removed from the history: %s", "履歴から削除しました: %s")
+    val historyOn = SkText("Record the history", "履歴を記録する")
+    val historyOnDesc = SkText(
+        "Every page that finishes loading in the in-app browser is kept with its address, title and time — nothing typed into it.",
+        "アプリ内ブラウザーで読み込みを終えたページを、アドレス・タイトル・日時とともに記録します。入力した内容は記録しません。",
+    )
+    val historyLimit = SkText("Visits kept", "保持する件数")
+    val historyLimitDesc = SkText(
+        "The oldest visits are dropped beyond this many.",
+        "この件数を超えると、古いものから削除されます。",
+    )
+    val headingCountOnly = SkText("%d items", "%d件")
+    val catHistory = SkText("Browser history", "ブラウザーの履歴")
+    val resetOne = SkText("Back to the default", "既定に戻す")
+
+    // ---- maintenance: the filters ----
+    val resetFilterOrder = SkText("Reset filter order", "絞り込みの並びを元に戻す")
+    val resetFilterOrderDesc = SkText(
+        "The groups and chips of the filters above the download list go back to their default order, and the default chips are pinned again.",
+        "ダウンロード一覧の上の絞り込みのグループとチップを既定の並びに戻し、既定のチップを再び固定します。",
+    )
+
+    // ---- streams in the browser ----
+    val streamRing = SkText("Download this video", "この動画をダウンロード")
+    val streamSheetTitle = SkText("Download video", "動画をダウンロード")
+    val streamSource = SkText("Source", "取得元")
+    val streamQuality = SkText("Quality", "画質")
+    val streamAudio = SkText("Audio", "音声")
+    val streamSubtitles = SkText("Subtitles", "字幕")
+    val streamNoSubtitles = SkText("This video has no subtitles.", "この動画には字幕がありません。")
+    val streamAudioInVideo = SkText("The audio is part of the chosen quality.", "音声は選んだ画質に含まれています。")
+    val streamFileName = SkText("File name", "ファイル名")
+    val streamDownload = SkText("Download", "ダウンロード")
+    val streamProtected = SkText(
+        "This video is protected by DRM or encryption and cannot be downloaded.",
+        "この動画は DRM または暗号化で保護されているため、ダウンロードできません。",
+    )
+    val streamNeedsAudio = SkText(
+        "No audio is chosen — the file will be silent.",
+        "音声が選ばれていません。無音のファイルになります。",
+    )
+    val streamStarted = SkText("Downloading: %s", "ダウンロード中: %s")
+    val streamFailed = SkText("The download could not be added: %s", "ダウンロードを追加できませんでした: %s")
+    val streamUnknownLanguage = SkText("Unknown language", "言語不明")
+    val streamOneMkv = SkText(
+        "Everything chosen is saved together in one MKV file.",
+        "選んだものはすべて一つの MKV ファイルに保存されます。",
     )
 }

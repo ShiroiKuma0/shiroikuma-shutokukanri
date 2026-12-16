@@ -27,6 +27,7 @@ private val ORANGE = Color(0xFFFF8000)
 private val ROSE = Color(0xFFFF3D7F)
 private val RED = Color(0xFFFF0000)
 private val DIM_GOLD = Color(0xFFC8C800)
+private val DIM_YELLOW = Color(0xFF8C8C00)
 
 /** What a section of the UI page is about, which decides the colour of its icon. */
 enum class SkKind { BASE, CONTROLS, WORDS, FRAME, REACH, WARNING, FLASH }
@@ -39,8 +40,11 @@ enum class SkSection(val key: String, val kind: SkKind, val title: SkText) {
     LANGUAGE("language", SkKind.WORDS, SkText("App language", "アプリの言語")),
     EXPORT("export", SkKind.REACH, SkText("Export / Import", "エクスポート / インポート")),
     FOUNDATION("foundation", SkKind.BASE, SkText("Foundation", "基本")),
-    BUTTONS("buttons", SkKind.CONTROLS, SkText("Buttons", "ボタン")),
+    DOWNLOAD_LIST("download_list", SkKind.FRAME, SkText("Download list", "ダウンロード一覧")),
+    FILTERS("filters", SkKind.CONTROLS, SkText("Filters", "絞り込み")),
+    BROWSER("browser", SkKind.REACH, SkText("Browser", "ブラウザー")),
     TEXT("text", SkKind.WORDS, SkText("Text", "文字")),
+    BUTTONS("buttons", SkKind.CONTROLS, SkText("Buttons", "ボタン")),
     BARS("bars", SkKind.FRAME, SkText("Bars", "バー")),
     DIALOGS("dialogs", SkKind.REACH, SkText("Dialogs and sheets", "ダイアログとシート")),
     SWITCHES("switches", SkKind.CONTROLS, SkText("Switches", "スイッチ")),
@@ -140,6 +144,49 @@ enum class SkRole(
     ICON_BLOCK("icon_block", SkSection.MENUS, SkText("Pauses, stops, locks", "一時停止・停止・ロック"), G_ICONS, { ROSE }),
     ICON_DELETE("icon_delete", SkSection.MENUS, SkText("Deletes, removes", "削除・取り除く"), G_ICONS, { RED }),
 
+    // ---- the download list on the main screen ----
+    LIST_DONE("list_done", SkSection.DOWNLOAD_LIST, SkText("Finished", "完了"), G_STATES, { HEAVY_GREEN }),
+    LIST_ACTIVE("list_active", SkSection.DOWNLOAD_LIST, SkText("Downloading", "ダウンロード中"), G_STATES, { it[ACCENT] }),
+    LIST_WAITING("list_waiting", SkSection.DOWNLOAD_LIST, SkText("Waiting or paused", "待機中・一時停止"), G_STATES, { DIM_YELLOW }),
+    LIST_ERROR("list_error", SkSection.DOWNLOAD_LIST, SkText("Failed", "エラー"), G_STATES, { RED }),
+    LIST_TYPE_VIDEO("list_type_video", SkSection.DOWNLOAD_LIST, SkText("Video", "動画"), G_TYPES, { ORANGE }),
+    LIST_TYPE_AUDIO("list_type_audio", SkSection.DOWNLOAD_LIST, SkText("Music and audio", "音楽・音声"), G_TYPES, { ROSE }),
+    LIST_TYPE_ARCHIVE("list_type_archive", SkSection.DOWNLOAD_LIST, SkText("Archives", "圧縮ファイル"), G_TYPES, { HEAVY_BLUE }),
+    LIST_TYPE_DOCUMENT("list_type_document", SkSection.DOWNLOAD_LIST, SkText("Documents and books", "文書・本"), G_TYPES, { LIGHT_BLUE }),
+    LIST_TYPE_IMAGE("list_type_image", SkSection.DOWNLOAD_LIST, SkText("Pictures", "画像"), G_TYPES, { HEAVY_GREEN }),
+    LIST_TYPE_PROGRAM("list_type_program", SkSection.DOWNLOAD_LIST, SkText("Programs and apps", "プログラム・アプリ"), G_TYPES, { RED }),
+    LIST_TYPE_OTHER("list_type_other", SkSection.DOWNLOAD_LIST, SkText("Anything else", "その他"), G_TYPES, { it[ACCENT] }),
+    LIST_NAME("list_name", SkSection.DOWNLOAD_LIST, SkText("File name", "ファイル名"), G_ROW, { it[TEXT] }),
+    LIST_META("list_meta", SkSection.DOWNLOAD_LIST, SkText("Size, speed and date", "容量・速度・日付"), G_ROW, { it[TEXT_NOTE] }),
+    LIST_LINE("list_line", SkSection.DOWNLOAD_LIST, SkText("Line between downloads", "項目の間の線"), G_ROW, { lerp(it[BACKGROUND], it[TEXT], 0.16f) }),
+    LIST_BAR_TRACK("list_bar_track", SkSection.DOWNLOAD_LIST, SkText("Track of the progress bar", "進捗バーの軌道"), G_ROW, { lerp(it[BACKGROUND], it[TEXT], 0.18f) }),
+    LIST_CHEVRON("list_chevron", SkSection.DOWNLOAD_LIST, SkText("› that opens the details", "詳細を開く ›"), G_ROW, { it[ACCENT] }),
+    LIST_HEADING("list_heading", SkSection.DOWNLOAD_LIST, SkText("Date heading", "日付の見出し"), G_HEADINGS, { HEAVY_BLUE }),
+    LIST_HEADING_COUNT("list_heading_count", SkSection.DOWNLOAD_LIST, SkText("Count and size in a heading", "見出しの件数と容量"), G_HEADINGS, { lerp(HEAVY_BLUE, it[TEXT], 0.25f) }),
+    LIST_HEADING_LINE("list_heading_line", SkSection.DOWNLOAD_LIST, SkText("Line after a heading", "見出しの後の線"), G_HEADINGS, { lerp(it[BACKGROUND], HEAVY_BLUE, 0.55f) }),
+
+    // ---- filters above the download list ----
+    FILTER_FIELD_FRAME("filter_field_frame", SkSection.FILTERS, SkText("Frame of the search field", "検索欄の枠"), default = { it[ACCENT] }),
+    FILTER_COUNT("filter_count", SkSection.FILTERS, SkText("Count of what is found", "見つかった件数"), default = { it[TEXT] }),
+    FILTER_TOTAL("filter_total", SkSection.FILTERS, SkText("Total count", "全体の件数"), default = { it[TEXT_NOTE] }),
+    FILTER_CHIP_FRAME("filter_chip_frame", SkSection.FILTERS, SkText("Frame of a chip", "チップの枠"), default = { it[ACCENT] }),
+    FILTER_CHIP_TEXT("filter_chip_text", SkSection.FILTERS, SkText("Label of a chip", "チップのラベル"), default = { it[TEXT] }),
+    FILTER_GLOW("filter_glow", SkSection.FILTERS, SkText("Glow of what is on", "選択中の光"), default = { it[ACCENT] }),
+    FILTER_BADGE("filter_badge", SkSection.FILTERS, SkText("Badge on the fold button", "折りたたみボタンの数"), default = { it[ACCENT] }),
+    FILTER_PANEL_FRAME("filter_panel_frame", SkSection.FILTERS, SkText("Frame of the fold-under", "展開部の枠"), default = { lerp(it[BACKGROUND], it[ACCENT], 0.7f) }),
+    FILTER_GROUP_STATE("filter_group_state", SkSection.FILTERS, SkText("Group: state", "グループ：状態"), G_GROUPS, { HEAVY_GREEN }),
+    FILTER_GROUP_CATEGORY("filter_group_category", SkSection.FILTERS, SkText("Group: category", "グループ：カテゴリ"), G_GROUPS, { HEAVY_BLUE }),
+    FILTER_GROUP_QUEUE("filter_group_queue", SkSection.FILTERS, SkText("Group: queue", "グループ：キュー"), G_GROUPS, { ORANGE }),
+    FILTER_GROUP_SORT("filter_group_sort", SkSection.FILTERS, SkText("Group: sort by", "グループ：並べ替え"), G_GROUPS, { it[ACCENT] }),
+
+    // ---- the in-app browser's history ----
+    HISTORY_TITLE("history_title", SkSection.BROWSER, SkText("Title of a visited page", "閲覧したページのタイトル"), default = { it[TEXT] }),
+    HISTORY_ADDRESS("history_address", SkSection.BROWSER, SkText("Its address", "そのアドレス"), default = { LIGHT_BLUE }),
+    HISTORY_TIME("history_time", SkSection.BROWSER, SkText("When it was visited", "閲覧日時"), default = { it[TEXT_NOTE] }),
+    HISTORY_LINE("history_line", SkSection.BROWSER, SkText("Line between visits", "項目の間の線"), default = { lerp(it[BACKGROUND], it[TEXT], 0.16f) }),
+    HISTORY_CHEVRON("history_chevron", SkSection.BROWSER, SkText("› that opens a page", "ページを開く ›"), default = { it[ACCENT] }),
+    HISTORY_ALL("history_all", SkSection.BROWSER, SkText("“All history ›”", "「すべての履歴 ›」"), default = { LIGHT_BLUE }),
+
     // ---- check boxes and radio buttons ----
     CHECK_ON("check_on", SkSection.MARKS, SkText("Checked box", "チェックあり"), default = { it[ACCENT] }),
     CHECK_MARK("check_mark", SkSection.MARKS, SkText("Tick in the box", "チェック印"), default = { it[ON_ACCENT] }),
@@ -186,6 +233,11 @@ private val G_ACCENT get() = SkText("Accent", "アクセント")
 private val G_STATUS get() = SkText("Status colours", "状態色")
 private val G_ICONS get() = SkText("Icons, by what a row does", "アイコン（行の働き別）")
 private val G_SECTIONS get() = SkText("Section icons of this page", "このページの区分アイコン")
+private val G_STATES get() = SkText("States", "状態")
+private val G_TYPES get() = SkText("File types", "ファイルの種類")
+private val G_ROW get() = SkText("Rows", "行")
+private val G_HEADINGS get() = SkText("Date headings", "日付の見出し")
+private val G_GROUPS get() = SkText("Groups of the fold-under", "展開部のグループ")
 
 /** What a row does — which decides the colour of its icon. */
 enum class SkIconRole(val role: SkRole) {

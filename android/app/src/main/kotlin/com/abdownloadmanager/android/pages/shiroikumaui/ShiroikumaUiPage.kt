@@ -100,6 +100,9 @@ internal fun SkSection.icon(): IconSource = when (this) {
     SkSection.LANGUAGE -> MyIcons.language
     SkSection.EXPORT -> MyIcons.share
     SkSection.FOUNDATION -> MyIcons.appearance
+    SkSection.DOWNLOAD_LIST -> MyIcons.download
+    SkSection.FILTERS -> MyIcons.search
+    SkSection.BROWSER -> MyIcons.earth
     SkSection.BUTTONS -> SkIcons.pill
     SkSection.TEXT -> MyIcons.alphabet
     SkSection.BARS -> SkIcons.bar
@@ -265,6 +268,8 @@ private fun SectionContent(section: SkSection, component: ShiroikumaUiComponent)
             SkSection.TEXT -> TextRows(component)
             SkSection.LAYOUT -> LayoutRows(component)
             SkSection.MAINTENANCE -> MaintenanceRows(component)
+            SkSection.FILTERS -> MeasureRows(component)
+            SkSection.BROWSER -> BrowserRows(component)
             else -> {}
         }
         RoleRows(section, component)
@@ -397,6 +402,67 @@ private fun LayoutRows(component: ShiroikumaUiComponent) {
     }
 }
 
+/** The browser's history: recorded or not, how many visits are kept. */
+@Composable
+private fun BrowserRows(component: ShiroikumaUiComponent) {
+    ToggleRow(
+        title = SkS.historyOn.text(),
+        description = SkS.historyOnDesc.text(),
+        icon = MyIcons.clock,
+        role = SkIconRole.VIEW,
+        flow = component.browserHistoryOn,
+    )
+    ChoiceRow(
+        title = SkS.historyLimit.text(),
+        description = SkS.historyLimitDesc.text(),
+        icon = MyIcons.data,
+        flow = component.browserHistoryLimit,
+        options = listOf(100, 250, 500, 1000, 2500, 5000),
+        label = { "$it" },
+    )
+}
+
+/** The filters' measures: a slider each, ↺ back to the default when changed. */
+@Composable
+private fun MeasureRows(component: ShiroikumaUiComponent) {
+    val stored by component.measures.collectAsState()
+    SubHeader(SkS.measures.text())
+    for (m in com.abdownloadmanager.android.storage.SkMeasure.entries) {
+        key(m) {
+            val steps = stored[m.key] ?: m.default
+            ExplainedRow(
+                title = m.label.text(),
+                description = null,
+                icon = SkIcons.layout,
+                role = SkIconRole.VIEW,
+                level = 1,
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (m.key in stored) {
+                            Text(
+                                "↺",
+                                color = skColor(SkRole.PAGE_VALUE),
+                                modifier = Modifier
+                                    .clickable(onClickLabel = SkS.resetOne.text()) { component.setMeasure(m, null) }
+                                    .padding(horizontal = 8.dp),
+                            )
+                        }
+                        ValueText(m.label(steps))
+                    }
+                },
+            ) {
+                SkValueSlider(
+                    value = steps,
+                    min = m.min,
+                    max = m.max,
+                    onChange = { component.setMeasure(m, it) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp, end = 4.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun MaintenanceRows(component: ShiroikumaUiComponent) {
     ActionRow(
@@ -405,6 +471,13 @@ private fun MaintenanceRows(component: ShiroikumaUiComponent) {
         icon = MyIcons.undo,
         role = SkIconRole.CONNECT,
         onClick = component::resetSectionOrder,
+    )
+    ActionRow(
+        title = SkS.resetFilterOrder.text(),
+        description = SkS.resetFilterOrderDesc.text(),
+        icon = MyIcons.undo,
+        role = SkIconRole.CONNECT,
+        onClick = component::resetFilterOrder,
     )
     ActionRow(
         title = SkS.resetColours.text(),

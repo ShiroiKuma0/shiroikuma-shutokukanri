@@ -227,6 +227,13 @@ val downloaderModule = module {
     single {
         HLSDownloaderInUi(get(), get())
     }
+    // 白い熊: stream downloads (HLS / DASH / Vimeo) joined into one MKV
+    single {
+        ir.amirab.downloader.skstream.SkStreamDownloader(inject())
+    }
+    single {
+        com.abdownloadmanager.android.skstream.ui.SkStreamDownloaderInUi(get(), get())
+    }
     single {
         HttpDownloader(inject())
     }
@@ -235,6 +242,7 @@ val downloaderModule = module {
     }
     single {
         DownloaderInUiRegistry().apply {
+            add(get<com.abdownloadmanager.android.skstream.ui.SkStreamDownloaderInUi>())
             add(get<HttpDownloaderInUi>())
             add(get<HLSDownloaderInUi>())
         }
@@ -243,6 +251,7 @@ val downloaderModule = module {
         DownloaderRegistry().apply {
             add(get<HttpDownloader>())
             add(get<HLSDownloader>())
+            add(get<ir.amirab.downloader.skstream.SkStreamDownloader>())
         }
     }
     single {

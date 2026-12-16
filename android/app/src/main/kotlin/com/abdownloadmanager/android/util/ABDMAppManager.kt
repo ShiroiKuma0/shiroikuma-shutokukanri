@@ -164,10 +164,10 @@ class ABDMAppManager(
                             val toast = if (overlayNotificationWindow.isShowing()) {
                                 null
                             } else {
-                                Toast.makeText(
+                                // 白い熊: black-yellow, as every flash of the app
+                                SkToast.make(
                                     context,
                                     fullTitle,
-                                    Toast.LENGTH_LONG,
                                 )
                             }
                             val now = System.currentTimeMillis()

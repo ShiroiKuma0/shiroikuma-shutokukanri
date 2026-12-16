@@ -95,8 +95,8 @@ object ShiroikumaExport : KoinComponent {
      *
      * [defaultOn] is this app's own answer to "does this item start ticked?" — reported as the
      * fourth `LIST_CATEGORIES` field and used to seed the in-app picker, so both start from the
-     * same place. Everything here stays `on`: nothing this app exports is large, derived *and*
-     * re-creatable (the case the flag exists for), so nothing earns an `off`.
+     * same place. Everything stays `on` except the browser history, which is private: it travels
+     * only when it is ticked on purpose.
      */
     enum class Cat(
         val id: String,
@@ -114,7 +114,8 @@ object ShiroikumaExport : KoinComponent {
         PROXY("proxy", SkS.catProxy),
         PER_HOST("perhost", SkS.catPerHost),
         CATEGORIES("categories", SkS.catCategories),
-        BOOKMARKS("bookmarks", SkS.catBookmarks);
+        BOOKMARKS("bookmarks", SkS.catBookmarks),
+        HISTORY("history", SkS.catHistory, defaultOn = false);
 
         /** The category's name in the app's language. */
         val label: String get() = text.get()
@@ -181,6 +182,15 @@ object ShiroikumaExport : KoinComponent {
             },
         )
 
+    private fun nullableStringListField(name: String, flow: MutableStateFlow<List<String>?>) =
+        Field(
+            name,
+            { flow.value?.let { v -> kotlinx.serialization.json.JsonArray(v.map(::JsonPrimitive)) } ?: kotlinx.serialization.json.JsonNull },
+            { el ->
+                flow.value = (el as? kotlinx.serialization.json.JsonArray)?.map { it.jsonPrimitive.content }
+            },
+        )
+
     private fun fieldsFor(cat: Cat): List<Field> = when (cat) {
         Cat.APPEARANCE -> listOf(
             floatField("uiScale", appSettings.uiScale),
@@ -190,6 +200,25 @@ object ShiroikumaExport : KoinComponent {
             // the UI page's own arrangement travels with the colours
             stringListField("sectionOrder", uiSettings.sectionOrder),
             stringListField("sectionsOpen", uiSettings.sectionsOpen),
+            // the filters above the download list
+            boolField("homeFoldOpen", uiSettings.homeFoldOpen),
+            boolField("homeFoldAll", uiSettings.homeFoldAll),
+            nullableStringListField("homePins", uiSettings.homePins),
+            boolField("browserHistoryOn", uiSettings.browserHistoryOn),
+            intField("browserHistoryLimit", uiSettings.browserHistoryLimit),
+            stringListField("homeGroupOrder", uiSettings.homeGroupOrder),
+            stringListField("homeChipOrder", uiSettings.homeChipOrder),
+            Field(
+                "measures",
+                { kotlinx.serialization.json.JsonObject(uiSettings.measures.value.mapValues { JsonPrimitive(it.value) }) },
+                { el ->
+                    (el as? kotlinx.serialization.json.JsonObject)?.let { o ->
+                        uiSettings.measures.value = uiSettings.measures.value + o.mapNotNull { (k, v) ->
+                            v.jsonPrimitive.content.toIntOrNull()?.let { k to it }
+                        }
+                    }
+                },
+            ),
             // every colour role, by its key — the first twelve keep the names older exports used
         ) + SkRole.entries.map { colorField(it.key, uiSettings.role(it)) }
 
@@ -239,7 +268,7 @@ object ShiroikumaExport : KoinComponent {
         )
 
         // data categories are serialized whole, not per field; fonts are real files
-        Cat.APPEARANCE_FONTS, Cat.PROXY, Cat.PER_HOST, Cat.CATEGORIES, Cat.BOOKMARKS -> emptyList()
+        Cat.APPEARANCE_FONTS, Cat.PROXY, Cat.PER_HOST, Cat.CATEGORIES, Cat.BOOKMARKS, Cat.HISTORY -> emptyList()
     }
 
     // ---- export ----
@@ -329,6 +358,8 @@ object ShiroikumaExport : KoinComponent {
                         ListSerializer(BrowserBookmark.serializer()),
                         bookmarksStorage.bookmarksFlow.value,
                     )
+
+                    Cat.HISTORY -> com.abdownloadmanager.android.skbrowser.SkBrowserHistory.get(context).encode()
 
                     else -> json.encodeToString(
                         JsonObject.serializer(),
@@ -437,6 +468,13 @@ object ShiroikumaExport : KoinComponent {
                         categoryManager.setCategories(merged)
                         // the manager only persists once the download system has booted
                         runCatching { categoryStorage.setCategories(merged) }
+                        imported.size
+                    }
+
+                    Cat.HISTORY -> {
+                        val history = com.abdownloadmanager.android.skbrowser.SkBrowserHistory.get(context)
+                        val imported = history.decode(data.decodeToString())
+                        history.merge(imported, uiSettings.browserHistoryLimit.value)
                         imported.size
                     }
 

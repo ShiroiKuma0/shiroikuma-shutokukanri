@@ -226,11 +226,18 @@ class HomeComponent(
         }
     }
 
+    /** 白い熊: the file-type chip chosen (an extension), applied on top of upstream's filters. */
+    val skTypeFilter = androidx.compose.runtime.mutableStateOf<String?>(null)
+
     val sortedDownloadList = combine(
         downloadList,
         selectedSort,
         snapshotFlow { filterMode.value },
-    ) { downloadList, sortBy, filterMode ->
+        snapshotFlow { skTypeFilter.value },
+    ) { allDownloads, sortBy, filterMode, type ->
+        val downloadList = if (type == null) allDownloads else allDownloads.filter {
+            it.name.substringAfterLast('.', "").equals(type, ignoreCase = true)
+        }
         when (filterMode) {
             is FilterMode.Status -> {
                 sortBy.sorted(downloadList)
