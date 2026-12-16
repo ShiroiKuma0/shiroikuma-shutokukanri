@@ -6,15 +6,27 @@
 
 **AB Download Manager in 白い熊 black and yellow — Android only, restyled end to end.**
 
-A fork of [AB Download Manager](https://github.com/amir1376/ab-download-manager) with **major additions**: an always-on pure-yellow-on-black look in which every button is an outlined pill and every colour a settable role, a folding appearance page with a draggable index (72 colour roles, external fonts, text-size and UI scale, list spacing), an app-language picker with flags, category-based settings export/import with headless automation and a verified data door that lets 白い熊 応用管理 back the app up with its data and restore it onto a wiped phone, fork-styled dialogs and notifications that follow you out of the app, and a traced black–yellow icon.
+A fork of [AB Download Manager](https://github.com/amir1376/ab-download-manager) with **major additions**: **streamed videos from any site saved as one MKV** with the audio languages and subtitles you pick, a redesigned download list with colour-coded states and file types and a filter head that pins what you use, browser history, an always-on pure-yellow-on-black look in which every button is an outlined pill and every colour a settable role, a folding appearance page with a draggable index (72 colour roles, external fonts, text-size and UI scale, list spacing), an app-language picker with flags, category-based settings export/import with headless automation and a verified data door that lets 白い熊 応用管理 back the app up with its data and restore it onto a wiped phone, fork-styled dialogs and notifications that follow you out of the app, and a traced black–yellow icon.
 
 Installs **side-by-side** with the official app (app id `shiroikuma.shutokukanri`).
 
-**📥 Latest release: [`1.11.4+004`](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases) · [changelog »](CHANGELOG-shiroikuma.md)
+**📥 Latest release: [`1.12.0+011`](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shutokukanri/releases) · [changelog »](CHANGELOG-shiroikuma.md)
 
 </div>
 
 ---
+
+## 🎞️ Streamed videos → one MKV, from any site
+
+While a page in the in-app browser plays a stream — HLS, DASH, Vimeo’s player (also behind a video password) or a plain video file — a floating **↓ ring** appears. It opens a sheet to choose the **quality**, **any number of audio languages** and **any number of subtitles**, and everything chosen lands in **one Matroska file**, each track named with its language. Nothing is re-encoded: the pieces download over the usual connections with pause and resume, and are joined at the end with audio and video in exact sync. DRM-protected or encrypted streams are shown as protected and left alone.
+
+## 📋 A download list you read by colour
+
+Each download carries a stripe in its state’s colour (green finished, yellow downloading, dim yellow waiting, red failed), a tile with its file type’s icon in that type’s colour, the state in words, a progress bar and › to its details; sorted by date, the list falls under date headings with count and total size. Above it sits a fixed **filter head**: a search field with *found / all*, a share bar of the four states, a row of pinned chips (categories coloured as their file types, plus **EPUB** and **PDF**), and a fold-under with every filter group — chips are rearranged, pinned and unpinned by dragging, and every colour and measure is settable on the UI page.
+
+## 🕘 Browser history
+
+Every page that finishes loading in the in-app browser is kept (address, title, time — never what was typed); the empty browser screen shows the recent pages under date headings, and a full, searchable history screen opens from its own pill. Recording can be switched off, the length capped, and the history exported as an optional category.
 
 ## 🖤💛 Always black and yellow
 
@@ -64,7 +76,7 @@ still selects.
 
 ## 🟨 Fork-styled chrome
 
-Every dialog (add, edit, queues, categories, download info, finished, updater, prompts, …) and every in-app flash notification carries the fork's solid yellow border, drawn from colour roles of their own, so each follows the colours you set.
+Every dialog (add, edit, queues, categories, download info, finished, updater, prompts, …), every in-app flash notification and every brief message (toast) carries the fork's solid yellow border, drawn from colour roles of their own, so each follows the colours you set.
 
 ## 🔔 The finished-download box, outside the app too
 

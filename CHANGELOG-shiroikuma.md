@@ -4,9 +4,11 @@ The fork's own releases, newest on top. Each is named `<upstream version>+<build
 upstream [AB Download Manager](https://github.com/amir1376/ab-download-manager) release it is
 built on. Upstream's own history is in `CHANGELOG.md`, unchanged.
 
-## Unreleased
+## 1.12.0+011 — 2026-12-16
 
-Built on upstream **v1.12.0** (the build `1.11.4+005` was still on v1.11.4).
+Built on upstream **v1.12.0** (the build `1.11.4+005` was still on v1.11.4). Builds `+000` to
+`+010` were not released: `+000` is the plain rebase, the others intermediate passes of the work
+below.
 
 ### 白い熊 取得管理
 
@@ -110,14 +112,7 @@ Upstream's own notes:
 > (#1575) · Fixed a crash when using `Open With` on Linux (#1572) · Prevented duplicate
 > `Add Downloads` dialogs from appearing when browser integration is used
 > **Improved** — Improved accessibility on Android (#1587) · Updated translations · Improved
-> checksum input handling (#1586) is a plain number now**, `FORK_VERSION_CODE` in `gradle.properties`, raised
-  by one with every build and never reset. It no longer derives from upstream's packed version
-  × 100, so the build counter is no longer capped at 99. The first build under it is
-  `1.11.4+005`, `versionCode 52992405`, one above `1.11.4+004`.
-- The build counter starts again at `+000` on a new upstream version (it used to start at 1).
-- `buildApk` refuses to overwrite an APK of the same name in `~/tmp`.
-- The fork's changelog moved out of upstream's `CHANGELOG.md` into this file;
-  `CHANGELOG.md` is upstream's own again.
+> checksum input handling (#1586)
 
 ## 1.11.4+004 — 2026-11-29
 
